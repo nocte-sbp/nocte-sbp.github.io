@@ -411,6 +411,14 @@ select option { background: #231f38; color: #efedf8; }
 .pintro b{font-family:var(--font-display);font-size:17px}
 .pintro small{font-size:11px;font-weight:700;color:#5ce1e6;margin-left:6px}
 .pintro p{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* Versión publicada: la app se ve directamente como en el celular, sin marco de teléfono */
+.role-view.narrow > .eyebrow { display: none; }
+.role-view.narrow { max-width: 460px; margin-left: auto; margin-right: auto; }
+.phone { border: 0; border-radius: 0; box-shadow: none; height: auto; min-height: calc(100vh - 24px); max-width: 460px; overflow: visible; background: transparent; }
+.phone::before { display: none; }
+.phone-brand { padding-top: 18px; }
+.phone-body { overflow: visible; }
 </style>
 </head>
 <body>
@@ -513,12 +521,6 @@ select option { background: #231f38; color: #efedf8; }
           </div>
         </div>
         <div class="card"><h2 id="adminCartaTitle">Carta</h2><div id="adminCarta"></div></div>
-        <div class="card">
-          <h2>Datos de demostración</h2>
-          <p class="small muted" style="margin:4px 0 12px">Borra todos los pedidos y las cuentas nuevas, y deja los códigos de ejemplo como al inicio.</p>
-          <button type="button" class="btn ghost" data-act="resetDemo" style="max-width:320px">Reiniciar datos de ejemplo</button>
-          <div id="resetMsg" class="small muted" aria-live="polite" style="margin-top:8px"></div>
-        </div>
       </div>
     </section>
 
@@ -644,25 +646,13 @@ select option { background: #231f38; color: #efedf8; }
   var TEL_MSG = "Escribe el teléfono con este formato exacto: +56 9 1234 5678.";
   function seedUsers() {
     return [
-      { id: "u1", name: "Ana Rojas", email: "ana@cliente.demo", pass: "demo1234", role: "cliente", birth: "1998-05-14", methods: [{ id: "m1", kind: "Débito", name: "Santander", last4: "4417" }, { id: "m2", kind: "Crédito", name: "BCI", last4: "9082" }], pm: "m1" },
-      { id: "u3", name: "Bruno Soto", email: "bruno@barra.demo", pass: "demo1234", role: "barra", rut: "12.345.678-5", tel: "+56 9 8765 4321", clubId: "c1" },
-      { id: "u4", name: "Carla Vega", email: "carla@gerente.demo", pass: "demo1234", role: "gerente", clubId: "c1", tel: "+56 9 2345 6789" },
-      { id: "u7", name: "Administrador Nocte", email: "admin@nocte.demo", pass: "demo1234", role: "admin" }
+      { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", methods: [], pm: null },
+      { id: "u3", name: "Barra Nocte", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
+      { id: "u4", name: "Gerente Nocte", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
+      { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
     ];
   }
-  function seedOrders() {
-    var now = Date.now();
-    var hist = [
-      ["piscola", 2, 0], ["mojito", 1, 20], ["lager", 3, 45], ["gin-tonic", 2, 70], ["piscola", 3, 95], ["energetica", 1, 120], ["pisco-sour", 2, 150], ["lager", 2, 180], ["piscola", 4, 210], ["cajetilla", 1, 240]
-    ].map(function (h, i) {
-      var t = new Date(new Date(now - 6 * 3600000).getFullYear(), new Date(now - 6 * 3600000).getMonth(), new Date(now - 6 * 3600000).getDate() - 7, 22, 0).getTime() + h[2] * 60000;
-      return { code: "HIST-" + ("000" + (i + 1)).slice(-4), clubId: "c1", userId: "u1", items: [{ id: h[0], q: h[1] }], status: "entregado", paidAt: t, tobacco: h[0] === "cajetilla", deliveredAt: t + (2 + i % 4) * 60000, redeemedAt: t + (2 + i % 4) * 60000, redeemedBy: "Bruno Soto", redeemedById: "u3" };
-    });
-    return hist.concat([
-      { code: "K7M2-9QXD", clubId: "c1", userId: "u1", items: [{ id: "piscola", q: 2 }], status: "pagado", paidAt: now - 4 * 60000, tobacco: false },
-      { code: "R4TN-6WBH", clubId: "c1", userId: "u1", items: [{ id: "lager", q: 1 }, { id: "cajetilla", q: 1 }], status: "pagado", paidAt: now - 2 * 60000, tobacco: true }
-    ]);
-  }
+  function seedOrders() { return []; }
   var state = {
     users: seedUsers(),
     uid: null,
@@ -766,16 +756,14 @@ select option { background: #231f38; color: #efedf8; }
       '<ol class="steps"><li><b>1</b><span>Pagas desde el celular</span></li><li><b>2</b><span>Muestras tu QR de un solo uso</span></li><li><b>3</b><span>El barman prepara frente a ti</span></li></ol>' +
       '</div>' +
       '<div class="glass">' + authGlass() + "</div></div>" +
-      '<div class="demos"><p class="dl">Entrar con una cuenta de demostración</p><div class="demo">' +
-      '<button type="button" data-demo="u1"><i>' + ICONS.cliente + '</i><b>Cliente</b><span>Ana · 2 pedidos pagados</span></button>' +
-      '<button type="button" data-demo="u3"><i>' + ICONS.barra + '</i><b>Barra</b><span>Bruno · varias discos</span></button>' +
-      '<button type="button" data-demo="u4"><i>' + ICONS.gerente + '</i><b>Gerente</b><span>Carla · varias discos</span></button>' +
-      '<button type="button" data-demo="u7"><i>' + ICONS.admin + '</i><b>Administrador</b><span>Crea discos y sus cartas</span></button></div>' +
-      '<p class="small muted" style="margin:10px 0 0">Los pedidos se comparten entre cuentas en esta sesión: compra como cliente, cierra sesión y entrega como barra.</p></div></div>';
+      '</div>';
     $("auth").innerHTML = h;
   }
   function authMsg(t) { var el = $("authMsg"); if (el) el.innerHTML = t ? '<div class="msg">' + esc(t) + "</div>" : ""; }
 
+  function sha256Hex(t) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
+  }
   function login(uid) {
     if (typeof camStop === "function") camStop();
     state.uid = uid; state.barMenu = false; state.addLocal = false; state.cart = {}; state.pmView = "card"; state.tab = "pedir"; state.setAdd = false; state.fromCart = false; state.screen = "menu"; state.currentCodes = []; state.splitOnPay = false; state.scan = null; state.gtab = "panel"; state.noteFor = null; state.noteDraft = ""; state.barMenu = false; state.barClub = null; state.confirm = null; state.atab = "discos";
@@ -802,6 +790,7 @@ select option { background: #231f38; color: #efedf8; }
     document.querySelector("footer").hidden = !u || !(u.role === "cliente" || u.role === "barra");
     if (!u) { renderAuth(); return; }
     state.shownRole = u.role;
+    var tb = document.querySelector("#app .topbar"); if (tb) tb.hidden = (u.role === "cliente" || u.role === "barra");
     $("lead").hidden = !(u.role === "cliente" || u.role === "barra");
     $("who").textContent = u.name; $("whoRole").textContent = ROLES[u.role];
     ["cliente", "barra", "gerente", "admin"].forEach(function (r) { $("r-" + r).hidden = (u.role !== r); });
@@ -1600,9 +1589,12 @@ select option { background: #231f38; color: #efedf8; }
     if (id === "loginForm") {
       e.preventDefault();
       var em = $("au-email").value.trim().toLowerCase(), pw = $("au-pass").value;
-      var u = state.users.filter(function (x) { return x.email.toLowerCase() === em && x.pass === pw; })[0];
-      if (!u) { authMsg("Correo o contraseña incorrectos. Revisa los datos o crea una cuenta de cliente."); return; }
-      login(u.id);
+      var cand = state.users.filter(function (x) { return x.email.toLowerCase() === em; })[0];
+      var fail = function () { authMsg("Correo o contraseña incorrectos. Revisa los datos o crea una cuenta de cliente."); };
+      if (!cand) { fail(); return; }
+      if (cand.ph) {
+        sha256Hex("nocte:" + em + ":" + pw).then(function (hx) { if (hx === cand.ph) login(cand.id); else fail(); }, fail);
+      } else if (cand.pass === pw) login(cand.id); else fail();
     } else if (id === "signupForm") {
       e.preventDefault();
       var name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value, birth = $("su-birth").value;
