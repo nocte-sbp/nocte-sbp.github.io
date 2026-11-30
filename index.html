@@ -991,7 +991,7 @@ select option { background: #231f38; color: #efedf8; }
     var o = findOrder(code), patch = { status: "entregado", redeemedAt: Date.now(), deliveredAt: Date.now(), redeemedBy: by.name, redeemedById: by.id };
     if (o && clubIdOf(o) !== actClub(by)) return Promise.resolve("other");
     if (!live) {
-      if (o && o.status === "pagado") { Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); return Promise.resolve("ok"); }
+      if (o && o.status === "pagado") { Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); sheetOrder(o); return Promise.resolve("ok"); }
       return Promise.resolve("used");
     }
     var ref = db.doc("orders/" + code), stage = "lease";
@@ -1005,7 +1005,7 @@ select option { background: #231f38; color: #efedf8; }
         if (!d) return "used";
         if (d.status !== "pagado") { if (o) Object.keys(d).forEach(function (k) { o[k] = d[k]; }); return "used"; }
         stage = "guardar";
-        return ref.update(patch).then(function () { if (o) Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); return "ok"; });
+        return ref.update(patch).then(function () { if (o) { Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); sheetOrder(o); } return "ok"; });
       });
     }).catch(fail);
   }
