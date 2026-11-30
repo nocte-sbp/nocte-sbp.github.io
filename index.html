@@ -957,7 +957,7 @@ select option { background: #231f38; color: #efedf8; }
     if (live) queued("clubs/" + id, function () { return db.doc("clubs/" + id).delete(); });
   }
   /* Registro de ventas en Google Sheets (una pestaña por disco, vía Apps Script) */
-  var SHEET_HOOK = "", SHEET_KEY = "nocte-sheets-2026";
+  var SHEET_HOOK = "https://script.google.com/macros/s/AKfycby9U7kJES-6-4ZLZRoXgg_qmmz10wkBtp0G9beiFVedajpoyPLRQvtP7bMQiUYZ5LXG/exec", SHEET_KEY = "nocte-sheets-2026";
   var sheetQ = Promise.resolve();
   function sheetSend(p) {
     if (!SHEET_HOOK) return;

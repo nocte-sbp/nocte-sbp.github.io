@@ -53,11 +53,11 @@ function tab(ss, name) {
     var row = res.getLastRow(); // la fila Total pasa a ser la siguiente al nuevo disco
     res.insertRowBefore(row);
     var n = "'" + name.replace(/'/g, "''") + "'!";
-    res.getRange(row, 1, 1, 5).setValues([[name,
-      '=COUNTIFS(' + n + 'B2:B,"<>",' + n + 'I2:I,"<>Anulado")',
-      '=SUMIFS(' + n + 'F2:F,' + n + 'I2:I,"<>Anulado")',
-      '=SUMIFS(' + n + 'G2:G,' + n + 'I2:I,"<>Anulado")',
-      '=COUNTIF(' + n + 'I2:I,"Entregado")']]);
+    res.getRange(row, 1).setValue(name);
+    res.getRange(row, 2).setFormula('=COUNTIFS(' + n + 'B2:B;"<>";' + n + 'I2:I;"<>Anulado")'); // con ; porque la planilla usa configuración regional es_ES
+    res.getRange(row, 3).setFormula('=SUMIFS(' + n + 'F2:F;' + n + 'I2:I;"<>Anulado")');
+    res.getRange(row, 4).setFormula('=SUMIFS(' + n + 'G2:G;' + n + 'I2:I;"<>Anulado")');
+    res.getRange(row, 5).setFormula('=COUNTIF(' + n + 'I2:I;"Entregado")');
     res.getRange(row, 1, 1, 5).setFontWeight('normal').setBackground(null);
     ['B', 'C', 'D', 'E'].forEach(function (c) { res.getRange(row + 1, c.charCodeAt(0) - 64).setFormula('=SUM(' + c + '4:' + c + row + ')'); });
   }
