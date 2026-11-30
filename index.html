@@ -947,7 +947,7 @@ select option { background: #231f38; color: #efedf8; }
   function dbFail() { syncNote(true); }
   function queued(path, fn) { chain[path] = (chain[path] || Promise.resolve()).then(fn).catch(dbFail); }
   function saveUser(u) { if (live) queued("users/" + u.id, function () { return db.doc("users/" + u.id).set(plain(u)); }); }
-  function saveClub(c) { if (live) queued("clubs/" + c.id, function () { return db.doc("clubs/" + c.id).set(plain(c)); }); }
+  function saveClub(c) { sheetClub(c); if (live) queued("clubs/" + c.id, function () { return db.doc("clubs/" + c.id).set(plain(c)); }); }
   function dropUser(id) {
     state.users = state.users.filter(function (x) { return x.id !== id; });
     if (live) queued("users/" + id, function () { return db.doc("users/" + id).delete(); });
@@ -956,13 +956,29 @@ select option { background: #231f38; color: #efedf8; }
     state.clubs = state.clubs.filter(function (x) { return x.id !== id; });
     if (live) queued("clubs/" + id, function () { return db.doc("clubs/" + id).delete(); });
   }
-  function saveOrder(o) { if (live) queued("orders/" + o.code, function () { return db.doc("orders/" + o.code).set(plain(o)); }); }
+  /* Registro de ventas en Google Sheets (una pestaña por disco, vía Apps Script) */
+  var SHEET_HOOK = "", SHEET_KEY = "nocte-sheets-2026";
+  var sheetQ = Promise.resolve();
+  function sheetSend(p) {
+    if (!SHEET_HOOK) return;
+    p.key = SHEET_KEY;
+    sheetQ = sheetQ.then(function () { return fetch(SHEET_HOOK, { method: "POST", mode: "no-cors", body: JSON.stringify(p) }); }).catch(function () {});
+  }
+  function sheetOrder(o) {
+    var cid = o.clubId || "c1", c = clubById(cid), u = state.users.filter(function (x) { return x.id === o.userId; })[0] || {};
+    var units = 0, amount = 0, det = [];
+    (o.items || []).forEach(function (i) { units += i.q; amount += i.p * i.q; det.push(i.q + "× " + i.n); });
+    sheetSend({ action: "sale", club: c ? c.name : cid, clubId: cid, row: [o.paidAt || null, o.code, u.name || "", u.email || "", det.join(", "), units, amount, o.pmLabel || "", o.status === "entregado" ? "Entregado" : "Pagado", o.redeemedBy || "", o.deliveredAt || null] });
+  }
+  function sheetClub(c) { sheetSend({ action: "club", club: c.name, clubId: c.id }); }
+  function saveOrder(o) { sheetOrder(o); if (live) queued("orders/" + o.code, function () { return db.doc("orders/" + o.code).set(plain(o)); }); }
   function patchOrder(code, patch) {
-    var o = findOrder(code); if (o) Object.keys(patch).forEach(function (k) { o[k] = patch[k]; });
+    var o = findOrder(code); if (o) { Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); sheetOrder(o); }
     if (live) queued("orders/" + code, function () { return db.doc("orders/" + code).update(patch); });
   }
   function dropOrder(code) {
     state.orders = state.orders.filter(function (x) { return x.code !== code; });
+    sheetSend({ action: "drop", code: code });
     if (live) queued("orders/" + code, function () { return db.doc("orders/" + code).delete(); });
   }
   var lastErr = "";
