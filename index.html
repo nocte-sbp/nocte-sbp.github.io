@@ -483,6 +483,13 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .arow.danger .name{color:#ff8585}
 .arow.add{border-style:dashed;border-color:rgba(255,90,146,.4)}
 .arow.add .name{color:var(--accent)}
+
+.spanel{margin:0 0 16px;padding:18px 16px 16px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.spanel > h4.sh{margin:0 0 12px !important;font-size:18px !important;display:flex;align-items:center;gap:10px}
+.spanel > h4.sh::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#ff5a92,#5ce1e6)}
+.spanel > .arow:last-child{margin-bottom:0}
+.spanel .arow{background:rgba(255,255,255,.04)}
+.spanel .list{margin-top:4px}
 </style>
 </head>
 <body>
@@ -957,11 +964,11 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   }
   function fbHtml() { return '<p class="fbnote">Reclamos o sugerencias: <a href="mailto:generalsbp01@gmail.com?subject=Nocte%20%C2%B7%20Reclamo%20o%20sugerencia">generalsbp01@gmail.com</a></p>'; }
   function settingsHtml(u) {
-    var h = '<h3 class="ph">Ajustes</h3>' +
+    var h = '<h3 class="ph">Ajustes</h3><section class="spanel"><h4 class="sh">Cuenta</h4>' +
       '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
-      '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '' +
-      '<h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<p class="small muted" style="margin:0">Ahora estás en <b style="color:var(--accent);font-weight:700">' + esc(clubById(state.clubId).name) + '</b>.</p>' : '') + '' + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '' +
-      '<h4 class="sh">Medios de pago</h4>';
+      '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '</section>' +
+      '<section class="spanel"><h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<p class="small muted" style="margin:0">Ahora estás en <b style="color:var(--accent);font-weight:700">' + esc(clubById(state.clubId).name) + '</b>.</p>' : '') + '' + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '</section>' +
+      '<section class="spanel"><h4 class="sh">Medios de pago</h4>';
     if (!u.methods.length) h += '<p class="small muted" style="margin:0">Aún no tienes medios de pago. Agrega uno y podrás pagar con un toque.</p>';
     h += '<div class="list">' + u.methods.map(function (m) {
       var main = m.id === u.pm;
@@ -969,6 +976,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         '<div class="row wrap-row">' + (main ? "" : '<button type="button" class="btn sm ghost" data-act="pmMain" data-v="' + m.id + '">Usar como principal</button>') + '<button type="button" class="btn sm ghost danger" data-act="pmDel" data-v="' + m.id + '">Eliminar</button></div></div>';
     }).join("") + "</div>";
     h += state.setAdd ? pmHtml(Object.assign({}, u, { _force: "add" })) : '' + arow("pmAdd", "add", "Agregar medio de pago", "Débito, crédito o cuenta", "add") + '';
+    h += "</section>";
     return h + fbHtml();
   }
   function pmModalHtml(u) { return '<div class="mback" role="dialog" aria-modal="true" aria-label="Agregar medio de pago"><div class="mcard">' + pmHtml(Object.assign({}, u, { _force: "add" })) + "</div></div>"; }
