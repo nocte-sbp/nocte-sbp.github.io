@@ -711,7 +711,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   function userById(id) { return state.users.filter(function (u) { return u.id === id; })[0]; }
   function clubById(id) { return state.clubs.filter(function (c) { return c.id === id; })[0]; }
   function clubIdOf(x) { return (x && x.clubId) || "c1"; }
-  function clubsOf(u) { return (u && u.clubIds && u.clubIds.length) ? u.clubIds : [clubIdOf(u)]; }
+  function clubsOf(u) { return (u && Array.isArray(u.clubIds) && (u.clubIds.length || u.role === "barra")) ? u.clubIds : [clubIdOf(u)]; }
   function actClub(u) { return (u && (u.role === "barra" || u.role === "gerente") && state.barClub && clubsOf(u).indexOf(state.barClub) >= 0) ? state.barClub : clubIdOf(u); }
   function menuOf(id) { var c = clubById(id || "c1"); return c && c.menu ? c.menu : DEFAULT_MENU; }
   function lineOf(i, clubId) {
@@ -770,7 +770,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
         '<div class="field-l"><span class="fl">Soy</span><div class="tabs rolepick" role="radiogroup" aria-label="Tipo de cuenta" style="margin:6px 0 0"><button type="button" class="tab" role="radio" data-surole="cliente" aria-selected="true">Cliente<small>Pido y pago</small></button><button type="button" class="tab" role="radio" data-surole="barra" aria-selected="false">Barra<small>Entrego pedidos</small></button></div></div>' +
-        '<div class="field-l" id="suClubWrap" hidden><span class="fl">Disco donde trabajo</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
+        '<div class="field-l" id="suClubWrap" hidden><span class="fl">Disco donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente de la disco debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
         '<label id="suTelWrap" hidden>Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off"></label>' +
@@ -1198,6 +1198,22 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   function setClubs(u, ids, active) { u.clubIds = ids; u.clubId = ids[0]; state.barClub = active; state.scan = null; saveUser(u); renderAll(); }
   function renderBar() {
     var u = me(); if (!u || u.role !== "barra") return;
+    var bmb = $("barMenu"), bpn = $("barPanel");
+    if (!clubsOf(u).length) {
+      var rq = (u.requests || []).slice().sort(function (a1, b1) { return (b1.ts || 0) - (a1.ts || 0); })[0], rc = rq && clubById(rq.clubId);
+      var gn = rc ? state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(rc.id) >= 0; }).map(function (x) { return x.name; }).join(", ") : "";
+      var rej = rq && rq.status === "rechazada", others = state.clubs.filter(function (c) { var r0 = reqOf(u, c.id); return !(r0 && r0.status === "pendiente"); });
+      if (bmb) bmb.hidden = true;
+      $("barMain").hidden = true; $("barNote").hidden = true; $("barTitle").textContent = rc ? rc.name : "Terminal de barra";
+      var bs = $("barNow"); if (bs) bs.textContent = rej ? "Solicitud rechazada" : "Esperando aprobación";
+      bpn.hidden = false;
+      bpn.innerHTML = acctHtml(u) + (rej
+        ? '<h3 style="margin:0 0 6px">Tu solicitud fue rechazada</h3><p class="small muted" style="margin:0 0 4px">' + esc(rc ? rc.name : "El local") + " no aprobó tu solicitud. Puedes postular a otro local.</p>"
+        : '<h3 style="margin:0 0 6px">Esperando aprobación</h3><p class="small muted" style="margin:0 0 4px">Tu solicitud para trabajar en <b>' + esc(rc ? rc.name : "la disco") + "</b> está pendiente." + (gn ? " El gerente (" + esc(gn) + ") debe aprobarla" : " El gerente debe aprobarla") + " para que puedas entregar pedidos. Esta pantalla se actualiza sola cuando la acepte.</p>") +
+        (others.length && (rej || (rq && rq.status !== "pendiente")) ? '<input id="localQ" class="searchbox" type="search" placeholder="Buscar local por nombre o barrio" aria-label="Buscar local" autocomplete="off" style="margin-top:10px" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>" : "") + fbHtml();
+      return;
+    }
+    if (bmb) bmb.hidden = false;
     var ac = actClub(u), res = $("scanResult"), s = state.scan, h = "", bc = clubById(ac);
     renderBarMenu(u);
     
@@ -1449,6 +1465,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     state.scan = !fo ? { kind: "unknown", code: code } : (mu && mu.role === "barra" && clubIdOf(fo) !== actClub(mu)) ? { kind: "other", code: code } : { kind: "found", code: code };
     renderBar();
   }
+  function emailRoleTaken(e, role) { return state.users.some(function (u) { return u.role === role && u.email.toLowerCase() === e.toLowerCase(); }); }
   function emailTaken(e) { return state.users.some(function (u) { return u.email.toLowerCase() === e.toLowerCase(); }); }
 
   document.addEventListener("click", function (e) {
@@ -1504,6 +1521,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     else if (act === "itemDel") { var dc = clubById(b.getAttribute("data-club")); if (dc) { dc.menu = dc.menu.filter(function (m) { return m.id !== v; }); saveClub(dc); renderCartas(); } }
     else if (act === "barMenu") { state.barMenu = !state.barMenu; renderAll(); }
     else if (act === "barClub") { state.barClub = v; state.scan = null; state.barMenu = false; renderAll(); }
+    else if (act === "pickAcct") { login(v); }
     else if (act === "barReq") { var ru = me(); ru.requests = (ru.requests || []).filter(function (r) { return r.clubId !== v; }).concat([{ clubId: v, status: "pendiente", ts: Date.now() }]); saveUser(ru); renderAll(); }
     else if (act === "barReqCancel") { var ru2 = me(); ru2.requests = (ru2.requests || []).filter(function (r) { return r.clubId !== v; }); saveUser(ru2); renderAll(); }
     else if (act === "reqOk" || act === "reqNo") {
@@ -1637,18 +1655,30 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     if (id === "loginForm") {
       e.preventDefault();
       var em = $("au-email").value.trim().toLowerCase(), pw = $("au-pass").value;
-      var cand = state.users.filter(function (x) { return x.email.toLowerCase() === em; })[0];
+      var cands = state.users.filter(function (x) { return x.email.toLowerCase() === em; });
       var fail = function () { authMsg("Correo o contraseña incorrectos. Revisa los datos o crea una cuenta de cliente."); };
-      if (!cand) { fail(); return; }
-      if (cand.ph) {
-        sha256Hex("nocte:" + em + ":" + pw).then(function (hx) { if (hx === cand.ph) login(cand.id); else fail(); }, fail);
-      } else if (cand.pass === pw) login(cand.id); else fail();
+      if (!cands.length) { fail(); return; }
+      Promise.all(cands.map(function (c) {
+        return c.ph ? sha256Hex("nocte:" + em + ":" + pw).then(function (hx) { return hx === c.ph; }) : Promise.resolve(c.pass === pw);
+      })).then(function (ok) {
+        var m = cands.filter(function (c, i) { return ok[i]; });
+        if (!m.length) fail();
+        else if (m.length === 1) login(m[0].id);
+        else {
+          var box = $("authMsg"); if (!box) return;
+          box.innerHTML = '<div class="msg ok"><div style="margin-bottom:8px">Este correo tiene más de un perfil. ¿Cómo quieres entrar?</div><div class="row wrap-row" style="gap:8px">' + m.map(function (c) {
+            return '<button type="button" class="btn sm" data-act="pickAcct" data-v="' + esc(c.id) + '">' + ROLES[c.role] + (c.role === "barra" && !clubsOf(c).length ? " (pendiente)" : "") + "</button>";
+          }).join("") + "</div></div>";
+        }
+      }, fail);
     } else if (id === "signupForm") {
       e.preventDefault();
       var name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value, birth = $("su-birth").value;
       if (name.length < 2) { authMsg("Escribe tu nombre."); return; }
       if (pass.length < 6) { authMsg("La contraseña debe tener al menos 6 caracteres."); return; }
-      if (emailTaken(email)) { authMsg("Ese correo ya tiene una cuenta. Entra con él o usa otro."); return; }
+      var wantRole = $("su-role").value === "barra" ? "barra" : "cliente";
+      if (emailRoleTaken(email, wantRole)) { authMsg("Ese correo ya tiene una cuenta de " + ROLES[wantRole] + ". Entra con él o usa otro."); return; }
+      if (state.users.some(function (x) { return (x.role === "gerente" || x.role === "admin") && x.email.toLowerCase() === email.toLowerCase(); })) { authMsg("Ese correo ya tiene una cuenta. Entra con él o usa otro."); return; }
       var age = birth ? ageOf(birth) : -1;
       if (age < 0 || age > 110) { authMsg("Ingresa una fecha de nacimiento válida."); return; }
       if (age < 18) { authMsg("Esta plataforma es solo para mayores de 18 años, por eso no puedes crear una cuenta."); return; }
@@ -1658,7 +1688,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         if (state.users.some(function (x) { return x.rut === srut; })) { authMsg("Ese RUT ya tiene una cuenta."); return; }
         if (!telValid(stel)) { authMsg(TEL_MSG); return; }
       }
-      var nu = sr === "barra" ? { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "barra", rut: srut, tel: stel, birth: birth, clubId: sc, clubIds: [sc] }
+      var nu = sr === "barra" ? { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "barra", rut: srut, tel: stel, birth: birth, clubId: sc, clubIds: [], requests: [{ clubId: sc, status: "pendiente", ts: Date.now() }] }
         : { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "cliente", birth: birth, methods: [], pm: null };
       state.users.push(nu); saveUser(nu); login(nu.id);
     } else if (id === "pmForm") {
@@ -1675,7 +1705,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       var bt = state.users.filter(function (x) { return x.role === "barra" && x.rut === sr2; })[0];
       if (!bt) { m.innerHTML = '<div class="msg">No hay ningún bartender registrado con ese RUT. Pídele que cree su cuenta de Barra con su RUT.</div>'; return; }
       if (clubsOf(bt).indexOf(gc2) >= 0) { m.innerHTML = '<div class="msg">' + esc(bt.name) + " ya está en el equipo de esta disco.</div>"; return; }
-      bt.clubIds = clubsOf(bt).concat([gc2]); saveUser(bt);
+      bt.clubIds = clubsOf(bt).concat([gc2]); bt.requests = (bt.requests || []).map(function (r) { return r.clubId === gc2 ? Object.assign({}, r, { status: "aprobada" }) : r; }); saveUser(bt);
       m.innerHTML = '<div class="msg ok">' + esc(bt.name) + " se agregó al equipo.</div>";
       e.target.reset(); renderGerente();
     } else if (id === "itemForm") {
