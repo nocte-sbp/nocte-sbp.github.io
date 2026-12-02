@@ -1474,7 +1474,39 @@ a.arow{text-decoration:none}
     var box = $(u.role === "admin" ? "adminCarta" : "cartaBox");
     if (box) box.innerHTML = cartaHtml(c);
   }
-  function delBtn(key, label) { return '<button type="button" class="btn sm ghost danger" data-act="del" data-v="' + esc(key) + '">' + (state.confirm === key ? "Confirmar eliminar" : label) + "</button>"; }
+  function delClose() { state.delKey = null; var m = document.getElementById("delModal"); if (m) m.remove(); }
+  function delAsk(v) {
+    var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1), t = "", b = "", need = "", lbl = "Eliminar";
+    if (kind === "club") { var c = clubById(key); need = c ? c.name : ""; t = "¿Eliminar la disco " + need + "?"; b = "Se borrarán también sus pedidos y las cuentas de gerente y barra que trabajan solo en ella. No se puede deshacer."; }
+    else if (kind === "team") { var tp = key.split(":"), tu = userById(tp[0]), tc = clubById(tp[1]); t = "¿Quitar a " + (tu ? tu.name : "esta persona") + (tc ? " de " + tc.name : "") + "?"; b = "Perderá el acceso a esta disco. Si no trabaja en otra, su cuenta se elimina."; lbl = "Quitar"; }
+    else if (kind === "user") { var uu = userById(key); t = "¿Eliminar la cuenta de " + (uu ? uu.name : "este usuario") + "?"; b = "No se puede deshacer."; }
+    else { t = "¿Eliminar el pedido " + key + "?"; b = "No se puede deshacer."; }
+    state.delKey = v;
+    var old = document.getElementById("delModal"); if (old) old.remove();
+    var d = document.createElement("div"); d.id = "delModal"; d.className = "mback"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
+    d.innerHTML = '<div class="mcard"><div class="pmbox"><b>' + esc(t) + '</b><p class="small muted" style="margin:6px 0 10px">' + esc(b) + '</p>' +
+      (need ? '<label class="small muted">Para confirmar, escribe el nombre de la disco<input id="delName" autocomplete="off" placeholder="' + esc(need) + '"></label>' : "") +
+      '<div class="row wrap-row" style="margin-top:12px"><button type="button" class="btn sm danger" id="delOk" data-act="delOk"' + (need ? " disabled" : "") + '>' + lbl + '</button><button type="button" class="btn sm ghost" data-act="delNo">Cancelar</button></div></div></div>';
+    document.body.appendChild(d); d.setAttribute("data-need", need);
+    var inp = document.getElementById("delName"); if (inp) inp.focus();
+  }
+  function doDelete(v) {
+    var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1);
+    if (kind === "order") dropOrder(key);
+    else if (kind === "user") dropUser(key);
+    else if (kind === "team") {
+      var tp = key.split(":"), tu = userById(tp[0]);
+      if (tu) { var tl = clubsOf(tu).filter(function (i) { return i !== tp[1]; }); if (tl.length) { tu.clubIds = tl; tu.clubId = tl[0]; saveUser(tu); } else dropUser(tu.id); }
+    }
+    else if (kind === "club") {
+      state.orders.filter(function (o) { return clubIdOf(o) === key; }).forEach(function (o) { dropOrder(o.code); });
+      state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).length === 1 && clubsOf(x)[0] === key; }).forEach(function (x) { dropUser(x.id); });
+      state.users.filter(function (x) { return x.role === "barra" && clubsOf(x).length > 1 && clubsOf(x).indexOf(key) >= 0; }).forEach(function (x) { x.clubIds = clubsOf(x).filter(function (i) { return i !== key; }); x.clubId = x.clubIds[0]; saveUser(x); });
+      dropClub(key);
+    }
+    renderAdmin();
+  }
+  function delBtn(key, label) { return '<button type="button" class="btn sm ghost danger" data-act="del" data-v="' + esc(key) + '">' + label + "</button>"; }
   function renderAdmin() {
     var u = me(); if (!u || u.role !== "admin") return;
     if (!clubById(state.adminClub)) state.adminClub = state.clubs[0] ? state.clubs[0].id : null;
@@ -1637,24 +1669,9 @@ a.arow{text-decoration:none}
     else if (act === "barDel") { var bu2 = me(), l2 = clubsOf(bu2).filter(function (x) { return x !== v; }); setClubs(bu2, l2, actClub(bu2) === v ? l2[0] : actClub(bu2)); }
     else if (act === "addTeamToggle") { state.addTeam = !state.addTeam; renderAdmin(); }
     else if (act === "addClubToggle") { state.addClub = !state.addClub; renderAdmin(); }
-    else if (act === "del") {
-      if (state.confirm !== v) { state.confirm = v; renderAdmin(); return; }
-      state.confirm = null;
-      var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1);
-      if (kind === "order") dropOrder(key);
-      else if (kind === "user") dropUser(key);
-      else if (kind === "team") {
-        var tp = key.split(":"), tu = userById(tp[0]);
-        if (tu) { var tl = clubsOf(tu).filter(function (i) { return i !== tp[1]; }); if (tl.length) { tu.clubIds = tl; tu.clubId = tl[0]; saveUser(tu); } else dropUser(tu.id); }
-      }
-      else if (kind === "club") {
-        state.orders.filter(function (o) { return clubIdOf(o) === key; }).forEach(function (o) { dropOrder(o.code); });
-        state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).length === 1 && clubsOf(x)[0] === key; }).forEach(function (x) { dropUser(x.id); });
-        state.users.filter(function (x) { return x.role === "barra" && clubsOf(x).length > 1 && clubsOf(x).indexOf(key) >= 0; }).forEach(function (x) { x.clubIds = clubsOf(x).filter(function (i) { return i !== key; }); x.clubId = x.clubIds[0]; saveUser(x); });
-        dropClub(key);
-      }
-      renderAdmin();
-    }
+    else if (act === "del") { delAsk(v); }
+    else if (act === "delNo") { delClose(); }
+    else if (act === "delOk") { var dv = state.delKey; delClose(); doDelete(dv); }
     else if (act === "clubSel") { state.adminClub = v; renderAdmin(); }
     else if (act === "plus") { state.unitPm = {}; state.cart[v] = (state.cart[v] || 0) + 1; updateQty(v); }
     else if (act === "minus") { state.unitPm = {}; state.cart[v] = Math.max(0, (state.cart[v] || 0) - 1); updateQty(v); }
@@ -1727,6 +1744,10 @@ a.arow{text-decoration:none}
     }
     else if (act === "resetDemo") { var rm = $("resetMsg"); rm.textContent = "Reiniciando…"; resetDemo().then(function () { state.scan = null; state.currentCodes = []; state.screen = "menu"; rm.textContent = "Listo. Datos de ejemplo restaurados."; renderAll(); }); }
   });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value.trim().toLowerCase() !== need.trim().toLowerCase(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("delModal")) delClose(); });
   document.addEventListener("change", function (e) {
     var tg = e.target;
     if (tg.id === "cl-gw") { $("cl-gw2-l").hidden = tg.value !== "Otra"; }
