@@ -727,6 +727,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     return Object.keys(state.cart).filter(function (k) { return state.cart[k] > 0 && menu.some(function (m) { return m.id === k; }); }).map(function (k) { return { id: k, q: state.cart[k] }; });
   }
   function hasTobacco(items, clubId) { return items.some(function (i) { return lineOf(i, clubId).tobacco; }); }
+  function ownOrder(o, by) { var cu = o && userById(o.userId); return !!(cu && by && (cu.id === by.id || (cu.email && by.email && cu.email.toLowerCase() === by.email.toLowerCase()))); }
   function findOrder(code) { return state.orders.filter(function (o) { return o.code === code; })[0]; }
   function newCode() {
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", c;
@@ -1022,6 +1023,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   function redeemOrder(code, by) {
     var o = findOrder(code), patch = { status: "entregado", redeemedAt: Date.now(), deliveredAt: Date.now(), redeemedBy: by.name, redeemedById: by.id };
     if (o && clubIdOf(o) !== actClub(by)) return Promise.resolve("other");
+    if (ownOrder(o, by)) return Promise.resolve("self");
     if (!live) {
       if (o && o.status === "pagado") { Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); sheetOrder(o); return Promise.resolve("ok"); }
       return Promise.resolve("used");
@@ -1222,6 +1224,8 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         h = '<div class="result bad"><h3>Código no válido</h3><div class="small">El código ' + esc(s.code) + " no existe. No entregues nada y pide al cliente que revise su pedido.</div></div>";
       } else if (s.kind === "other") {
         h = '<div class="result bad"><h3>Pedido de otra disco</h3><div class="small">El código ' + esc(s.code) + " se pagó en otro local. No entregues nada.</div></div>";
+      } else if (s.kind === "self") {
+        h = '<div class="result bad"><h3>No puedes canjear tu propio pedido</h3><div class="small">El código ' + esc(s.code) + " lo generó tu misma cuenta. Otro bartender debe entregarlo.</div></div>";
       } else if (s.kind === "busy") {
         h = '<div class="result wait"><h3>Otro bartender lo está entregando</h3><div class="small">Espera un segundo y vuelve a leer el código. No entregues nada todavía.</div></div>';
       } else if (s.kind === "error") {
@@ -1462,7 +1466,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     var code = String(raw || "").trim().toUpperCase();
     if (!code) return;
     var fo = findOrder(code), mu = me();
-    state.scan = !fo ? { kind: "unknown", code: code } : (mu && mu.role === "barra" && clubIdOf(fo) !== actClub(mu)) ? { kind: "other", code: code } : { kind: "found", code: code };
+    state.scan = !fo ? { kind: "unknown", code: code } : (mu && mu.role === "barra" && clubIdOf(fo) !== actClub(mu)) ? { kind: "other", code: code } : (mu && mu.role === "barra" && ownOrder(fo, mu)) ? { kind: "self", code: code } : { kind: "found", code: code };
     renderBar();
   }
   function emailRoleTaken(e, role) { return state.users.some(function (u) { return u.role === role && u.email.toLowerCase() === e.toLowerCase(); }); }
@@ -1607,6 +1611,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         if (r === "ok") state.scan = { kind: "found", code: rc, justRedeemed: true };
         else if (r === "busy") state.scan = { kind: "busy", code: rc };
         else if (r === "other") state.scan = { kind: "other", code: rc };
+        else if (r === "self") state.scan = { kind: "self", code: rc };
         else if (r === "used") state.scan = { kind: "found", code: rc };
         else state.scan = { kind: "error", code: rc };
         renderAll();
