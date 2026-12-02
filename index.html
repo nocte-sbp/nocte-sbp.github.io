@@ -477,6 +477,14 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 #phoneBody [data-act="clubs"] { background:rgba(92,225,230,.12) !important; border-color:rgba(92,225,230,.6) !important; color:#5ce1e6 !important; }
 #phoneBody .pmadd:not(.big) { background:rgba(255,90,146,.14) !important; border-color:rgba(255,90,146,.7) !important; color:#ff5a92 !important; box-shadow:0 0 16px rgba(255,90,146,.18); }
 #phoneBody [data-act="switchAcct"]:hover, #phoneBody [data-act="clubs"]:hover, #phoneBody .pmadd:not(.big):hover { filter:brightness(1.2); }
+
+/* Ajustes: jerarquía título > descripción > botón */
+#phoneBody h4.sh { font-size:20px !important; line-height:1.15; margin:22px 0 6px !important; letter-spacing:-.01em; }
+#phoneBody h4.sh + p.small, #phoneBody h4.sh ~ p.small.muted { font-size:15px !important; line-height:1.5; }
+#phoneBody [data-act="switchAcct"], #phoneBody [data-act="clubs"], #phoneBody .pmadd:not(.big) { padding:8px 16px !important; font-size:13px !important; border-width:1px !important; margin-top:12px !important; box-shadow:none !important; }
+#phoneBody [data-act="switchAcct"] { background:transparent !important; border-color:rgba(255,107,107,.45) !important; color:#ff8585 !important; }
+#phoneBody [data-act="clubs"] { background:rgba(92,225,230,.07) !important; border-color:rgba(92,225,230,.4) !important; }
+#phoneBody .pmadd:not(.big) { background:rgba(255,90,146,.08) !important; border-color:rgba(255,90,146,.45) !important; }
 </style>
 </head>
 <body>
