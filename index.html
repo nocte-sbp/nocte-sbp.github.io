@@ -451,6 +451,12 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .phone-brand b { font-size: 32px; }
 .pbm { margin-right: 10px; } .pbm .lgm { height: 30px; }
 .phone-brand small { font-size: 15px; margin-left: 9px; }
+
+.quick{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.quick-t{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#9b95b3);margin-bottom:8px;text-align:center}
+.quick-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qbtn{padding:10px 4px;border-radius:12px;border:1px solid rgba(92,225,230,.35);background:rgba(92,225,230,.07);color:#5ce1e6;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.qbtn:hover,.qbtn:focus-visible{background:rgba(92,225,230,.16)}
 </style>
 </head>
 <body>
@@ -757,6 +763,13 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     gerente: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>',
     admin: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
+  /* Accesos rápidos de prueba: poner DEMO_QUICK en false antes del lanzamiento real */
+  var DEMO_QUICK = true;
+  function quickHtml() {
+    if (!DEMO_QUICK) return "";
+    var ids = [["u1", "Cliente"], ["u3", "Barra"], ["u4", "Gerente"], ["u7", "Admin"]];
+    return '<div class="quick"><div class="quick-t">Acceso rápido (prueba)</div><div class="quick-g">' + ids.filter(function (x) { return userById(x[0]); }).map(function (x) { return '<button type="button" class="qbtn" data-act="pickAcct" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div></div>";
+  }
   function authGlass(dir) {
     var login = state.authMode === "login", form;
     var tabs = '<div class="auth-tabs" role="tablist">' +
@@ -766,7 +779,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       form = '<h2 class="gh">Bienvenido</h2><p class="gs">Entra con tu cuenta para ver tu vista.</p>' +
         '<form class="form" id="loginForm" autocomplete="off"><label>Correo<input id="au-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña<input id="au-pass" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
-        '<button class="btn glow" type="submit">Entrar</button></form>';
+        '<button class="btn glow" type="submit">Entrar</button></form>' + quickHtml();
     } else {
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
