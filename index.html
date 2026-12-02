@@ -910,7 +910,7 @@ a.arow{text-decoration:none}
     if (v === "add") {
       var have = (u.methods || []).map(function (m) { return m.kind + "|" + m.name + "|" + m.last4; });
       return '<div class="pmbox"><b>Agregar medio de pago</b>' +
-        '<p class="small muted" style="margin:4px 0 10px">Estos son los medios que tienes registrados en <b>' + esc(gwOf(clubById(state.clubId))) + '</b>, la pasarela que usa el club. Elige cuál quieres usar en Nocte.</p>' +
+        '<p class="small muted" style="margin:4px 0 10px">Estos son los medios que tienes registrados en <b>' + esc(gwOf(clubById(state.clubId))) + '</b>, el sistema de pago que usa <b>' + esc((clubById(state.clubId) || {}).name || "el club") + '</b>.</p>' +
         GW_METHODS.map(function (g, i) {
           var on = have.indexOf(g.kind + "|" + g.name + "|" + g.last4) >= 0;
           return '<button type="button" class="pmopt" data-act="pmLink" data-v="' + i + '"' + (on ? " disabled" : "") + '><span class="ic">' + pmIc(g.kind) + '</span><span class="grow">' + esc(pmLabel(g)) + '</span><span class="small muted">' + (on ? "Agregado" : "Agregar") + "</span></button>";
