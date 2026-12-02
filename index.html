@@ -575,6 +575,8 @@ a.arow{text-decoration:none}
           <form class="form" id="clubForm" autocomplete="off" style="max-width:420px">
             <label>Nombre de la disco<input id="cl-name" required></label>
             <label>Dirección o barrio<input id="cl-addr" required></label>
+            <label>Pasarela de pagos que usa el local<select id="cl-gw" required><option value="" disabled selected>Elige una pasarela</option><option>Webpay Plus (Transbank)</option><option>Mercado Pago</option><option>Flow</option><option>Khipu</option><option>Getnet</option><option>Otra</option></select></label>
+            <label id="cl-gw2-l" hidden>¿Cuál?<input id="cl-gw2" placeholder="Nombre de la pasarela"></label>
             <label>Nombre del gerente<input id="cl-gname" required></label>
             <label>Correo del gerente<input id="cl-gemail" type="email" required></label>
             <label>Teléfono del gerente (formato +56 9 1234 5678)<input id="cl-gtel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
@@ -891,6 +893,7 @@ a.arow{text-decoration:none}
     card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>'
   };
   function pmIc(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (k === "Cuenta" ? PM_IC.Cuenta : PM_IC.card) + "</svg>"; }
+  function gwOf(c) { return (c && c.gateway) || "Mercado Pago"; }
   var GATEWAY = "Mercado Pago"; /* simulado: en la versión real, la pasarela que elija cada club y los medios que el cliente tenga registrados en ella */
   var GW_METHODS = [
     { kind: "Débito", name: "Banco de Chile", last4: "4821" },
@@ -904,7 +907,7 @@ a.arow{text-decoration:none}
     if (v === "add") {
       var have = (u.methods || []).map(function (m) { return m.kind + "|" + m.name + "|" + m.last4; });
       return '<div class="pmbox"><b>Agregar medio de pago</b>' +
-        '<p class="small muted" style="margin:4px 0 10px">Estos son los medios que tienes registrados en <b>' + GATEWAY + '</b>, la pasarela que usa el club. Elige cuál quieres usar en Nocte.</p>' +
+        '<p class="small muted" style="margin:4px 0 10px">Estos son los medios que tienes registrados en <b>' + esc(gwOf(clubById(state.clubId))) + '</b>, la pasarela que usa el club. Elige cuál quieres usar en Nocte.</p>' +
         GW_METHODS.map(function (g, i) {
           var on = have.indexOf(g.kind + "|" + g.name + "|" + g.last4) >= 0;
           return '<button type="button" class="pmopt" data-act="pmLink" data-v="' + i + '"' + (on ? " disabled" : "") + '><span class="ic">' + pmIc(g.kind) + '</span><span class="grow">' + esc(pmLabel(g)) + '</span><span class="small muted">' + (on ? "Agregado" : "Agregar") + "</span></button>";
@@ -1481,7 +1484,7 @@ a.arow{text-decoration:none}
     if (t === "discos") {
       $("adminClubs").innerHTML = state.clubs.map(function (c) {
         var g = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(c.id) >= 0; }).map(function (x) { return x.name; }).join(", ") || "sin gerente";
-        return '<div class="item clubbtn row between wrap-row" role="button" tabindex="0" data-act="clubSel" data-v="' + esc(c.id) + '"' + (c.id === state.adminClub ? ' aria-pressed="true"' : "") + '><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Gerente: " + esc(g) + "</div></div>" + delBtn("club:" + c.id, "Quitar") + "</div>";
+        return '<div class="item clubbtn row between wrap-row" role="button" tabindex="0" data-act="clubSel" data-v="' + esc(c.id) + '"' + (c.id === state.adminClub ? ' aria-pressed="true"' : "") + '><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Gerente: " + esc(g) + " · Pasarela: " + esc(gwOf(c)) + "</div></div>" + delBtn("club:" + c.id, "Quitar") + "</div>";
       }).join("");
       $("clubAddBox").hidden = !state.addClub; $("addClubBtn").textContent = state.addClub ? "Cerrar" : "+ Agregar disco";
       var ac = clubById(state.adminClub);
@@ -1722,6 +1725,7 @@ a.arow{text-decoration:none}
   });
   document.addEventListener("change", function (e) {
     var tg = e.target;
+    if (tg.id === "cl-gw") { $("cl-gw2-l").hidden = tg.value !== "Otra"; }
     if (tg.classList && tg.classList.contains("oedit")) {
       var oc = tg.getAttribute("data-code"), st = tg.value, au = me();
       patchOrder(oc, st === "pagado" ? { status: "pagado", redeemedAt: null, deliveredAt: null, redeemedBy: null, redeemedById: null } : { status: "entregado", redeemedAt: Date.now(), deliveredAt: Date.now(), redeemedBy: au ? au.name : "Administrador", redeemedById: au ? au.id : null });
@@ -1817,7 +1821,8 @@ a.arow{text-decoration:none}
       }
     } else if (id === "clubForm") {
       e.preventDefault();
-      var nc = { id: "c" + Date.now().toString(36), name: $("cl-name").value.trim(), addr: $("cl-addr").value.trim(), menu: baseMenu() };
+      var nc = { id: "c" + Date.now().toString(36), name: $("cl-name").value.trim(), addr: $("cl-addr").value.trim(), menu: baseMenu(), gateway: ($("cl-gw").value === "Otra" ? ($("cl-gw2").value.trim() || "Otra") : $("cl-gw").value) };
+      if (!$("cl-gw").value) { $("clubMsg").innerHTML = '<div class="msg">Elige la pasarela de pagos del local.</div>'; return; }
       var gn = $("cl-gname").value.trim(), ge = $("cl-gemail").value.trim(), gp = $("cl-gpass").value, gtl = $("cl-gtel").value.trim(), am = $("clubMsg");
       if (!telValid(gtl)) { am.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
       if (emailTaken(ge)) { am.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
