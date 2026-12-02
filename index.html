@@ -464,27 +464,25 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .mcard{width:100%;max-width:420px;max-height:92vh;overflow:auto;border-radius:22px;padding:6px;background:#1c1830;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.6)}
 .mcard .pmbox{border:0;background:transparent;box-shadow:none}
 
-/* Botones compactos de Ajustes */
-#phoneBody [data-act="switchAcct"], #phoneBody [data-act="clubs"], #phoneBody .pmadd:not(.big) { display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; min-height:0 !important; height:auto !important; padding:8px 16px !important; font-size:13px !important; font-weight:700; border-radius:999px !important; margin:10px 0 0 !important; align-self:flex-start !important; justify-self:start !important; }
-#phoneBody .pmadd:not(.big) { margin-top:12px !important; }
 
 .avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;padding:2px;background:conic-gradient(from 210deg,#ff5a92,#ff8a5c,#5ce1e6,#ff5a92);box-shadow:0 0 18px rgba(255,90,146,.4),0 0 30px rgba(92,225,230,.18)}
 .avatar b{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#3a2a52,#1a1428);color:#fff;font-weight:800;font-size:18px;letter-spacing:.02em;text-shadow:0 0 12px rgba(255,90,146,.7)}
 
-/* Botones de Ajustes: compactos pero con presencia */
-#phoneBody [data-act="switchAcct"], #phoneBody [data-act="clubs"], #phoneBody .pmadd:not(.big) { padding:11px 22px !important; font-size:14px !important; border-width:1.5px !important; border-style:solid !important; }
-#phoneBody [data-act="switchAcct"] { background:rgba(255,107,107,.14) !important; border-color:rgba(255,107,107,.7) !important; color:#ff8585 !important; }
-#phoneBody [data-act="clubs"] { background:rgba(92,225,230,.12) !important; border-color:rgba(92,225,230,.6) !important; color:#5ce1e6 !important; }
-#phoneBody .pmadd:not(.big) { background:rgba(255,90,146,.14) !important; border-color:rgba(255,90,146,.7) !important; color:#ff5a92 !important; box-shadow:0 0 16px rgba(255,90,146,.18); }
-#phoneBody [data-act="switchAcct"]:hover, #phoneBody [data-act="clubs"]:hover, #phoneBody .pmadd:not(.big):hover { filter:brightness(1.2); }
 
 /* Ajustes: jerarquía título > descripción > botón */
 #phoneBody h4.sh { font-size:20px !important; line-height:1.15; margin:22px 0 6px !important; letter-spacing:-.01em; }
 #phoneBody h4.sh + p.small, #phoneBody h4.sh ~ p.small.muted { font-size:15px !important; line-height:1.5; }
-#phoneBody [data-act="switchAcct"], #phoneBody [data-act="clubs"], #phoneBody .pmadd:not(.big) { padding:8px 16px !important; font-size:13px !important; border-width:1px !important; margin-top:12px !important; box-shadow:none !important; }
-#phoneBody [data-act="switchAcct"] { background:transparent !important; border-color:rgba(255,107,107,.45) !important; color:#ff8585 !important; }
-#phoneBody [data-act="clubs"] { background:rgba(92,225,230,.07) !important; border-color:rgba(92,225,230,.4) !important; }
-#phoneBody .pmadd:not(.big) { background:rgba(255,90,146,.08) !important; border-color:rgba(255,90,146,.45) !important; }
+
+.arow{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;margin-top:10px}
+.arow .ic{width:42px !important;height:42px !important}
+.arow .name{font-size:15px}
+.arow .chev{flex:none;font-size:24px;line-height:1;color:var(--muted,#9b95b3);opacity:.8;transition:transform .2s,color .2s}
+.arow:hover .chev,.arow:focus-visible .chev{transform:translateX(3px);color:#fff}
+.arow:hover{border-color:rgba(255,255,255,.18)}
+.arow.danger .ic{background:radial-gradient(circle at 30% 25%,rgba(255,107,107,.35),rgba(255,107,107,.1)) !important;color:#ff8585;box-shadow:0 0 18px rgba(255,107,107,.18) !important}
+.arow.danger .name{color:#ff8585}
+.arow.add{border-style:dashed;border-color:rgba(255,90,146,.4)}
+.arow.add .name{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -945,18 +943,24 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     if (pt) { pt.querySelector("strong").textContent = cl ? cl.name : "Elige tu disco"; pt.querySelector("span").textContent = cl ? (cl.addr || "") : "Disco donde vas a pedir hoy"; }
     nav.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (open ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>') + "</svg>";
   }
-  function outHtml() { return '<button type="button" class="btn ghost danger" data-act="switchAcct" style="width:100%;margin-top:14px;color:#ff6b6b;border-color:rgba(255,107,107,.4)">Cerrar sesión</button>'; }
+  var AR_IC = {
+    pin: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>',
+    out: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>',
+    add: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M12 13.5v4M10 15.5h4"/></svg>'
+  };
+  function arow(act, ic, title, sub, cls) { return '<button type="button" class="item arow ' + (cls || "") + '" data-act="' + act + '"><span class="ic">' + AR_IC[ic] + '</span><div class="grow"><div class="name">' + title + '</div>' + (sub ? '<div class="small muted">' + sub + "</div>" : "") + '</div><span class="chev" aria-hidden="true">›</span></button>'; }
+  function outHtml() { return '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + ''; }
   function initialsOf(n) { var w = String(n || "?").trim().split(/\s+/); return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase(); }
   function acctHtml(u) {
     return '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
-      '<button type="button" class="btn ghost" data-act="switchAcct" style="width:100%;margin:10px 0 16px;color:#ff6b6b;border-color:rgba(255,107,107,.4)">Cerrar sesión</button>';
+      '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '';
   }
   function fbHtml() { return '<p class="fbnote">Reclamos o sugerencias: <a href="mailto:generalsbp01@gmail.com?subject=Nocte%20%C2%B7%20Reclamo%20o%20sugerencia">generalsbp01@gmail.com</a></p>'; }
   function settingsHtml(u) {
     var h = '<h3 class="ph">Ajustes</h3>' +
       '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
-      '<button type="button" class="btn ghost" data-act="switchAcct" style="width:100%;color:#ff6b6b;border-color:rgba(255,107,107,.4)">Cerrar sesión</button>' +
-      '<h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<p class="small muted" style="margin:0">Ahora estás en <b style="color:var(--accent);font-weight:700">' + esc(clubById(state.clubId).name) + '</b>.</p>' : '') + '<button type="button" class="btn ghost" data-act="clubs" style="width:100%">Cambiar de disco</button>' +
+      '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '' +
+      '<h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<p class="small muted" style="margin:0">Ahora estás en <b style="color:var(--accent);font-weight:700">' + esc(clubById(state.clubId).name) + '</b>.</p>' : '') + '' + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '' +
       '<h4 class="sh">Medios de pago</h4>';
     if (!u.methods.length) h += '<p class="small muted" style="margin:0">Aún no tienes medios de pago. Agrega uno y podrás pagar con un toque.</p>';
     h += '<div class="list">' + u.methods.map(function (m) {
@@ -964,7 +968,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       return '<div class="pmrow' + (main ? " main" : "") + '"><div class="top"><span class="ic">' + pmIc(m.kind) + '</span><div class="grow"><div class="name">' + esc(pmLabel(m)) + "</div>" + (main ? '<span class="pill pagado">Principal</span>' : "") + "</div></div>" +
         '<div class="row wrap-row">' + (main ? "" : '<button type="button" class="btn sm ghost" data-act="pmMain" data-v="' + m.id + '">Usar como principal</button>') + '<button type="button" class="btn sm ghost danger" data-act="pmDel" data-v="' + m.id + '">Eliminar</button></div></div>';
     }).join("") + "</div>";
-    h += state.setAdd ? pmHtml(Object.assign({}, u, { _force: "add" })) : '<button type="button" class="pmadd" data-act="pmAdd">+ Agregar medio de pago</button>';
+    h += state.setAdd ? pmHtml(Object.assign({}, u, { _force: "add" })) : '' + arow("pmAdd", "add", "Agregar medio de pago", "Débito, crédito o cuenta", "add") + '';
     return h + fbHtml();
   }
   function pmModalHtml(u) { return '<div class="mback" role="dialog" aria-modal="true" aria-label="Agregar medio de pago"><div class="mcard">' + pmHtml(Object.assign({}, u, { _force: "add" })) + "</div></div>"; }
