@@ -1486,6 +1486,7 @@ a.arow{text-decoration:none}
         var g = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(c.id) >= 0; }).map(function (x) { return x.name; }).join(", ") || "sin gerente";
         return '<div class="item clubbtn row between wrap-row" role="button" tabindex="0" data-act="clubSel" data-v="' + esc(c.id) + '"' + (c.id === state.adminClub ? ' aria-pressed="true"' : "") + '><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Gerente: " + esc(g) + " · Pasarela: " + esc(gwOf(c)) + "</div></div>" + delBtn("club:" + c.id, "Quitar") + "</div>";
       }).join("");
+      $("adminClubs").hidden = !!state.addClub;
       $("clubAddBox").hidden = !state.addClub; $("addClubBtn").textContent = state.addClub ? "Cerrar" : "+ Agregar disco";
       var ac = clubById(state.adminClub);
       if (ac) {
@@ -1518,6 +1519,9 @@ a.arow{text-decoration:none}
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
       renderCartas();
+      if (state.addClub) { $("adminDetail").hidden = true; $("teamCard").hidden = true; }
+      else $("adminDetail").hidden = false;
+      $("adminCartaTitle").parentNode.hidden = !!state.addClub;
     } else if (t === "pedidos") {
       if (state.ordClub && !clubById(state.ordClub)) state.ordClub = "";
       var oopts = '<option value="">Todas las discos</option>' + state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === state.ordClub ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
