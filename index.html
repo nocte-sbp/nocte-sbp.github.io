@@ -457,6 +457,8 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .quick-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .qbtn{padding:10px 4px;border-radius:12px;border:1px solid rgba(92,225,230,.35);background:rgba(92,225,230,.07);color:#5ce1e6;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .qbtn:hover,.qbtn:focus-visible{background:rgba(92,225,230,.16)}
+
+.unitpm{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:13px}
 </style>
 </head>
 <body>
@@ -705,7 +707,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     setAdd: false,
     fromCart: false,
     currentCodes: [],
-    splitOnPay: false,
+    splitOnPay: false, unitPm: {},
     scan: null,
     orders: seedOrders(),
     clubs: seedClubs(),
@@ -871,6 +873,19 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     return '<div class="pmcur"><span class="ic">' + pmIc(cur.kind) + '</span><div class="grow"><div class="small muted">Pagar con</div><div class="name">' + esc(pmLabel(cur)) + '</div></div><button type="button" class="btn sm ghost" data-act="pmPick">Cambiar</button></div>';
   }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
+  function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
+  function splitPayHtml(u, items) {
+    var units = unitsOf(items), cid = state.clubId;
+    if (u.methods.length < 2) return '<div class="pmbox"><b>Pagar cada bebida con una cuenta distinta</b><p class="small muted" style="margin:4px 0 8px">Agrega otro medio de pago para repartir las bebidas entre tus cuentas.</p><button type="button" class="pmadd" data-act="pmAdd">+ Agregar otro medio de pago</button></div>';
+    var tot = {};
+    var rows = units.map(function (it, i) {
+      var m = unitMethod(u, i), ln = lineOf(it, cid); tot[m.id] = (tot[m.id] || 0) + ln.price;
+      return '<div class="item"><span class="ic">' + catIc(ln.cat) + '</span><div class="grow"><div class="name">' + esc(ln.name) + ' <span class="small muted num">' + money(ln.price) + '</span></div>' +
+        '<select class="unitpm" data-unit="' + i + '" aria-label="Medio de pago de ' + esc(ln.name) + '">' + u.methods.map(function (x) { return '<option value="' + x.id + '"' + (x.id === m.id ? " selected" : "") + ">" + esc(pmLabel(x)) + "</option>"; }).join("") + "</select></div></div>";
+    }).join("");
+    var sum = u.methods.filter(function (x) { return tot[x.id]; }).map(function (x) { return '<div class="row between small"><span class="muted">' + esc(pmLabel(x)) + '</span><b class="num">' + money(tot[x.id]) + "</b></div>"; }).join("");
+    return '<div class="pmbox"><b>Elige con qué cuenta se paga cada bebida</b><div class="list" style="margin-top:8px">' + rows + '</div><div style="margin-top:10px">' + sum + "</div></div>";
+  }
   function splitOrder(code) {
     var o = findOrder(code); if (!o || o.status !== "pagado") return [code];
     var units = unitsOf(o.items); if (units.length < 2) return [code];
@@ -958,8 +973,8 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         var m = lineOf(i, state.clubId);
         return '<div class="item"><span class="ic">' + catIc(m.cat) + '</span><div class="grow"><div class="name">' + esc(m.name) + '</div><div class="small muted num">' + i.q + " × " + money(m.price) + '</div></div><div class="num"><b>' + money(m.price * i.q) + "</b></div></div>";
       }).join("") + '</div>';
-      if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo.</span></span></label>';
-      html += pmHtml(u);
+      if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo, y podrás pagar cada una con una cuenta distinta.</span></span></label>';
+      html += (state.splitOnPay && unitsOf(items).length > 1 && state.pmView === "card" && pmCur(u)) ? splitPayHtml(u, items) : pmHtml(u);
       var blocked = state.paying || !items.length || !pmCur(u);
       html += '<div class="sticky stack">' + (state.paying ? '<div class="center muted"><span class="spin"></span> Procesando pago…</div>' : "") +
         '<button class="btn glow" data-act="pay"' + (blocked ? " disabled" : "") + ">Pagar " + money(total) + "</button>" +
@@ -1572,8 +1587,8 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       renderAdmin();
     }
     else if (act === "clubSel") { state.adminClub = v; renderAdmin(); }
-    else if (act === "plus") { state.cart[v] = (state.cart[v] || 0) + 1; updateQty(v); }
-    else if (act === "minus") { state.cart[v] = Math.max(0, (state.cart[v] || 0) - 1); updateQty(v); }
+    else if (act === "plus") { state.unitPm = {}; state.cart[v] = (state.cart[v] || 0) + 1; updateQty(v); }
+    else if (act === "minus") { state.unitPm = {}; state.cart[v] = Math.max(0, (state.cart[v] || 0) - 1); updateQty(v); }
     else if (act === "camOpen") { camStart(); }
     else if (act === "noteEdit") { var no = findOrder(v); state.noteFor = v; state.noteDraft = no && no.note ? no.note : ""; state.noteFocus = true; renderBar(); }
     else if (act === "noteCancel") { state.noteFor = null; state.noteDraft = ""; renderBar(); }
@@ -1609,8 +1624,18 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       var items = cartItems(), u = me();
       state.paying = true; renderPhone();
       setTimeout(function () {
-        var o = { code: newCode(), clubId: state.clubId, userId: u.id, items: snap(items, state.clubId), status: "pagado", paidAt: Date.now(), tobacco: hasTobacco(items, state.clubId), pmLabel: pmLabel(pmCur(u)) };
-        state.orders.push(o); saveOrder(o); state.currentCodes = state.splitOnPay ? splitOrder(o.code) : [o.code]; state.splitOnPay = false; state.cart = {}; state.paying = false; state.screen = "ticket";
+        var units = unitsOf(items);
+        if (state.splitOnPay && units.length > 1) {
+          var gid = newCode(), now = Date.now(), cid = state.clubId;
+          state.currentCodes = units.map(function (it, i) {
+            var n = { code: newCode(), clubId: cid, userId: u.id, items: snap([it], cid), status: "pagado", paidAt: now, tobacco: !!lineOf(it, cid).tobacco, pmLabel: pmLabel(unitMethod(u, i)), group: gid };
+            state.orders.push(n); saveOrder(n); return n.code;
+          });
+        } else {
+          var o = { code: newCode(), clubId: state.clubId, userId: u.id, items: snap(items, state.clubId), status: "pagado", paidAt: Date.now(), tobacco: hasTobacco(items, state.clubId), pmLabel: pmLabel(pmCur(u)) };
+          state.orders.push(o); saveOrder(o); state.currentCodes = [o.code];
+        }
+        state.splitOnPay = false; state.unitPm = {}; state.cart = {}; state.paying = false; state.screen = "ticket";
         renderAll();
       }, 900);
     }
@@ -1665,7 +1690,8 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   });
   document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "noteInput") state.noteDraft = e.target.value; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
   document.addEventListener("change", function (e) {
-    if (e.target.id === "splitChk") { state.splitOnPay = e.target.checked; }
+    if (e.target.id === "splitChk") { state.splitOnPay = e.target.checked; renderPhone(); }
+    if (e.target.className === "unitpm") { state.unitPm[+e.target.getAttribute("data-unit")] = e.target.value; renderPhone(); }
     if (e.target.id === "su-role") { $("suClubWrap").hidden = e.target.value !== "barra"; $("suRutWrap").hidden = e.target.value !== "barra"; $("suTelWrap").hidden = e.target.value !== "barra"; }
   });
   document.addEventListener("submit", function (e) {
