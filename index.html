@@ -419,6 +419,24 @@ select option { background: #231f38; color: #efedf8; }
 .phone::before { display: none; }
 .phone-brand { padding-top: 18px; }
 .phone-body { overflow: visible; }
+
+/* Nueva estética: sin recuadro, atmósfera de página completa */
+body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), transparent 62%), radial-gradient(55% 40% at 100% 8%, rgba(92,225,230,.13), transparent 58%), radial-gradient(80% 50% at 50% 110%, rgba(255,90,146,.10), transparent 65%), var(--bg); background-attachment: fixed; }
+.role-view.narrow, .phone { max-width: 520px; }
+.phone-brand { background: none; border: 0; padding: 30px 6px 4px; }
+.phone-brand b { font-size: 21px; }
+.phone-top { background: none !important; border: 0; padding: 14px 6px 6px !important; }
+.phone-top strong { font-size: 18px; line-height: 1.1; }
+.phone-top strong::before { width: 10px; height: 10px; }
+.phone-top span { font-size: 13px; margin-top: 4px; }
+.phone-body { background: none; padding: 14px 0 20px; gap: 16px; }
+.hi h2 { font-size: 36px; letter-spacing: -.02em; }
+.hi p { font-size: 15.5px; margin-top: 6px; }
+.item { padding: 16px 18px; border-radius: 26px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.item .ic { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,90,146,.35), rgba(255,90,146,.12)); box-shadow: 0 0 22px rgba(255,90,146,.22); }
+.clubbtn:hover { border-color: rgba(255,90,146,.5); box-shadow: 0 10px 34px rgba(255,90,146,.16); }
+.clubbtn > span:last-child { padding: 8px 16px; border-radius: 999px; background: rgba(255,90,146,.12); border: 1px solid rgba(255,90,146,.35); font-weight: 700; }
+.card { border-radius: 26px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
 </style>
 </head>
 <body>
