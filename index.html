@@ -884,17 +884,26 @@ a.arow{text-decoration:none}
     card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>'
   };
   function pmIc(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (k === "Cuenta" ? PM_IC.Cuenta : PM_IC.card) + "</svg>"; }
+  var GATEWAY = "Mercado Pago"; /* simulado: en la versión real, la pasarela que elija cada club y los medios que el cliente tenga registrados en ella */
+  var GW_METHODS = [
+    { kind: "Débito", name: "Banco de Chile", last4: "4821" },
+    { kind: "Crédito", name: "BCI", last4: "1190" },
+    { kind: "Crédito", name: "Santander", last4: "7733" },
+    { kind: "Cuenta", name: "BancoEstado", last4: "5502" }
+  ];
   function pmLabel(m) { return (m.kind === "Cuenta" ? "Cuenta " : m.kind + " ") + m.name + " ···· " + m.last4; }
   function pmCur(u) { return (u.methods || []).filter(function (m) { return m.id === u.pm; })[0]; }
   function pmHtml(u) {
     var cur = pmCur(u), v = u._force || state.pmView, h = "";
     if (v === "add") {
-      return '<form class="pmbox" id="pmForm" autocomplete="off"><b>Agregar medio de pago</b>' +
-        '<label>Tipo<select id="pm-kind"><option>Débito</option><option>Crédito</option><option value="Cuenta">Cuenta bancaria</option></select></label>' +
-        '<label>Banco o emisor<input id="pm-name" placeholder="Ej. Banco de Chile" required></label>' +
-        '<label>Últimos 4 dígitos<input id="pm-last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" required></label>' +
-        '<div id="pmMsg" aria-live="polite"></div>' +
-        '<div class="row wrap-row"><button class="btn sm glow" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="pmBack">Cancelar</button></div></form>';
+      var have = (u.methods || []).map(function (m) { return m.kind + "|" + m.name + "|" + m.last4; });
+      return '<div class="pmbox"><b>Agregar medio de pago</b>' +
+        '<p class="small muted" style="margin:4px 0 10px">Estos son los medios que tienes registrados en <b>' + GATEWAY + '</b>, la pasarela que usa el club. Elige cuál quieres usar en Nocte.</p>' +
+        GW_METHODS.map(function (g, i) {
+          var on = have.indexOf(g.kind + "|" + g.name + "|" + g.last4) >= 0;
+          return '<button type="button" class="pmopt" data-act="pmLink" data-v="' + i + '"' + (on ? " disabled" : "") + '><span class="ic">' + pmIc(g.kind) + '</span><span class="grow">' + esc(pmLabel(g)) + '</span><span class="small muted">' + (on ? "Agregado" : "Agregar") + "</span></button>";
+        }).join("") +
+        '<div class="row wrap-row"><button class="btn sm ghost" type="button" data-act="pmBack">Cancelar</button></div></div>';
     }
     if (v === "pick") {
       h = '<div class="pmbox"><b>Pagar con</b>' + u.methods.map(function (m) {
@@ -1664,6 +1673,7 @@ a.arow{text-decoration:none}
     else if (act === "pmMain") { me().pm = v; saveUser(me()); renderPhone(); }
     else if (act === "pmDel") { var du = me(); du.methods = du.methods.filter(function (m) { return m.id !== v; }); if (du.pm === v) du.pm = du.methods.length ? du.methods[0].id : null; saveUser(du); renderPhone(); }
     else if (act === "pmBack") { state.pmView = "card"; state.setAdd = false; state.pmModal = false; renderPhone(); }
+    else if (act === "pmLink") { var g = GW_METHODS[+v], lu = me(); if (g) { var nm2 = { id: "m" + Date.now(), kind: g.kind, name: g.name, last4: g.last4 }; lu.methods.push(nm2); lu.pm = nm2.id; saveUser(lu); } state.pmView = "card"; state.setAdd = false; state.pmModal = false; renderPhone(); }
     else if (act === "pmSel") { me().pm = v; saveUser(me()); state.pmView = "card"; renderPhone(); }
     else if (act === "toCart") { state.screen = "cart"; state.pmView = "card"; renderPhone(); }
     else if (act === "back") { state.screen = "menu"; renderPhone(); }
@@ -1782,13 +1792,6 @@ a.arow{text-decoration:none}
       var nu = sr === "barra" ? { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "barra", rut: srut, tel: stel, birth: birth, clubId: sc, clubIds: [], requests: [{ clubId: sc, status: "pendiente", ts: Date.now() }] }
         : { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "cliente", birth: birth, methods: [], pm: null };
       state.users.push(nu); saveUser(nu); login(nu.id);
-    } else if (id === "pmForm") {
-      e.preventDefault();
-      var pu = me(), pk = $("pm-kind").value, pn = $("pm-name").value.trim(), p4 = $("pm-last4").value.trim();
-      if (pn.length < 2) { $("pmMsg").innerHTML = '<div class="msg">Escribe el banco o emisor.</div>'; return; }
-      if (!/^[0-9]{4}$/.test(p4)) { $("pmMsg").innerHTML = '<div class="msg">Ingresa solo los últimos 4 dígitos.</div>'; return; }
-      var nm = { id: "m" + Date.now(), kind: pk, name: pn, last4: p4 };
-      pu.methods.push(nm); pu.pm = nm.id; saveUser(pu); state.pmView = "card"; state.setAdd = false; state.pmModal = false; renderPhone();
     } else if (id === "staffForm") {
       e.preventDefault();
       var sr2 = $("st-rut").value.trim(), m = $("staffMsg"), gc2 = actClub(me());
