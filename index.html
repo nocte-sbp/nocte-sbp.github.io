@@ -459,6 +459,10 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .qbtn:hover,.qbtn:focus-visible{background:rgba(92,225,230,.16)}
 
 .unitpm{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:13px}
+
+.mback{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mcard{width:100%;max-width:420px;max-height:92vh;overflow:auto;border-radius:22px;padding:6px;background:#1c1830;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.mcard .pmbox{border:0;background:transparent;box-shadow:none}
 </style>
 </head>
 <body>
@@ -707,7 +711,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     setAdd: false,
     fromCart: false,
     currentCodes: [],
-    splitOnPay: false, unitPm: {},
+    splitOnPay: false, unitPm: {}, pmModal: false,
     scan: null,
     orders: seedOrders(),
     clubs: seedClubs(),
@@ -814,7 +818,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   }
   function login(uid) {
     if (typeof camStop === "function") camStop();
-    state.uid = uid; state.barMenu = false; state.addLocal = false; state.cart = {}; state.pmView = "card"; state.tab = "pedir"; state.setAdd = false; state.fromCart = false; state.screen = "menu"; state.currentCodes = []; state.splitOnPay = false; state.scan = null; state.gtab = "panel"; state.noteFor = null; state.noteDraft = ""; state.barMenu = false; state.barClub = null; state.confirm = null; state.atab = "discos";
+    state.uid = uid; state.pmModal = false; state.barMenu = false; state.addLocal = false; state.cart = {}; state.pmView = "card"; state.tab = "pedir"; state.setAdd = false; state.fromCart = false; state.screen = "menu"; state.currentCodes = []; state.splitOnPay = false; state.scan = null; state.gtab = "panel"; state.noteFor = null; state.noteDraft = ""; state.barMenu = false; state.barClub = null; state.confirm = null; state.atab = "discos";
     var uu = me(); state.clubId = null;
     if (uu && uu.role === "cliente") { var lc = null; try { lc = localStorage.getItem("nocte_club"); } catch (x) {} if (lc && clubById(lc)) state.clubId = lc; state.screen = state.clubId ? "menu" : "clubs"; }
     showApp();
@@ -940,10 +944,11 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     h += state.setAdd ? pmHtml(Object.assign({}, u, { _force: "add" })) : '<button type="button" class="pmadd" data-act="pmAdd">+ Agregar medio de pago</button>';
     return h + fbHtml();
   }
+  function pmModalHtml(u) { return '<div class="mback" role="dialog" aria-modal="true" aria-label="Agregar medio de pago"><div class="mcard">' + pmHtml(Object.assign({}, u, { _force: "add" })) + "</div></div>"; }
   function renderPhone() {
     var u = me(); if (!u || u.role !== "cliente") return;
     renderNav();
-    if (state.tab === "ajustes") { $("phoneBody").innerHTML = settingsHtml(u); return; }
+    if (state.tab === "ajustes") { $("phoneBody").innerHTML = settingsHtml(u) + (state.pmModal ? pmModalHtml(u) : ""); return; }
     var html = "";
     if (state.screen === "clubs" || !clubById(state.clubId)) {
       html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿En qué disco estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
@@ -994,6 +999,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       if (os.length === 1 && os[0].status === "pagado" && unitsOf(os[0].items).length > 1) html += '<button class="btn ghost" data-act="split">Separar en un QR por bebida</button>';
       html += '<div class="sticky"><button class="btn ghost" data-act="again">Hacer otro pedido</button></div>';
     }
+    if (state.pmModal) html += pmModalHtml(u);
     $("phoneBody").innerHTML = html;
   }
 
@@ -1612,11 +1618,11 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     else if (act === "camClose") { camStop(); }
     else if (act === "split") { state.currentCodes = splitOrder(state.currentCodes[0]); renderPhone(); }
     else if (act === "pmPick") { state.pmView = "pick"; renderPhone(); }
-    else if (act === "pmAdd") { if (state.tab !== "ajustes") { state.fromCart = true; state.tab = "ajustes"; state.pmView = "card"; } state.setAdd = true; renderPhone(); $("phoneBody").scrollTop = 0; }
+    else if (act === "pmAdd") { state.pmView = "card"; state.pmModal = true; renderPhone(); var fi = $("pm-name"); if (fi) fi.focus(); }
     else if (act === "tab") { if (!state.paying) { state.tab = v; state.setAdd = false; state.fromCart = false; state.pmView = "card"; renderPhone(); } }
     else if (act === "pmMain") { me().pm = v; saveUser(me()); renderPhone(); }
     else if (act === "pmDel") { var du = me(); du.methods = du.methods.filter(function (m) { return m.id !== v; }); if (du.pm === v) du.pm = du.methods.length ? du.methods[0].id : null; saveUser(du); renderPhone(); }
-    else if (act === "pmBack") { state.pmView = "card"; state.setAdd = false; if (state.fromCart) { state.fromCart = false; state.tab = "pedir"; } renderPhone(); }
+    else if (act === "pmBack") { state.pmView = "card"; state.setAdd = false; state.pmModal = false; renderPhone(); }
     else if (act === "pmSel") { me().pm = v; saveUser(me()); state.pmView = "card"; renderPhone(); }
     else if (act === "toCart") { state.screen = "cart"; state.pmView = "card"; renderPhone(); }
     else if (act === "back") { state.screen = "menu"; renderPhone(); }
@@ -1741,7 +1747,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
       if (pn.length < 2) { $("pmMsg").innerHTML = '<div class="msg">Escribe el banco o emisor.</div>'; return; }
       if (!/^[0-9]{4}$/.test(p4)) { $("pmMsg").innerHTML = '<div class="msg">Ingresa solo los últimos 4 dígitos.</div>'; return; }
       var nm = { id: "m" + Date.now(), kind: pk, name: pn, last4: p4 };
-      pu.methods.push(nm); pu.pm = nm.id; saveUser(pu); state.pmView = "card"; state.setAdd = false; if (state.fromCart || (state.screen === "cart" && cartItems().length)) { state.fromCart = false; state.tab = "pedir"; } renderPhone();
+      pu.methods.push(nm); pu.pm = nm.id; saveUser(pu); state.pmView = "card"; state.setAdd = false; state.pmModal = false; renderPhone();
     } else if (id === "staffForm") {
       e.preventDefault();
       var sr2 = $("st-rut").value.trim(), m = $("staffMsg"), gc2 = actClub(me());
