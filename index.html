@@ -1488,7 +1488,7 @@ a.arow{text-decoration:none}
     var old = document.getElementById("delModal"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "delModal"; d.className = "mback"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
     d.innerHTML = '<div class="mcard"><div class="pmbox"><b>' + esc(t) + '</b><p class="small muted" style="margin:6px 0 10px">' + esc(b) + '</p>' +
-      (need ? '<label class="small muted">Para confirmar, escribe el nombre de la disco<input id="delName" autocomplete="off" placeholder="' + esc(need) + '"></label>' : "") +
+      (need ? '<label class="small muted">Para confirmar, escribe el nombre de la disco <b>exactamente igual</b> a como aparece aquí, respetando mayúsculas, minúsculas, tildes y espacios: <b style="color:#ff8585">' + esc(need) + '</b><input id="delName" autocomplete="off" placeholder="' + esc(need) + '"></label>' : "") +
       '<div class="row wrap-row" style="margin-top:12px"><button type="button" class="btn sm danger" id="delOk" data-act="delOk"' + (need ? " disabled" : "") + '>' + lbl + '</button><button type="button" class="btn sm ghost" data-act="delNo">Cancelar</button></div></div></div>';
     document.body.appendChild(d); d.setAttribute("data-need", need);
     var inp = document.getElementById("delName"); if (inp) inp.focus();
@@ -1748,7 +1748,7 @@ a.arow{text-decoration:none}
     else if (act === "resetDemo") { var rm = $("resetMsg"); rm.textContent = "Reiniciando…"; resetDemo().then(function () { state.scan = null; state.currentCodes = []; state.screen = "menu"; rm.textContent = "Listo. Datos de ejemplo restaurados."; renderAll(); }); }
   });
   document.addEventListener("input", function (e) {
-    if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value.trim().toLowerCase() !== need.trim().toLowerCase(); }
+    if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value !== need; }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("delModal")) delClose(); });
   document.addEventListener("change", function (e) {
