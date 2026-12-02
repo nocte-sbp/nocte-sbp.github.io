@@ -973,7 +973,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
         var m = lineOf(i, state.clubId);
         return '<div class="item"><span class="ic">' + catIc(m.cat) + '</span><div class="grow"><div class="name">' + esc(m.name) + '</div><div class="small muted num">' + i.q + " × " + money(m.price) + '</div></div><div class="num"><b>' + money(m.price * i.q) + "</b></div></div>";
       }).join("") + '</div>';
-      if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo, y podrás pagar cada una con una cuenta distinta.</span></span></label>';
+      if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo, y podrás pagar bebidas distintas con distintos medios de pago.</span></span></label>';
       html += (state.splitOnPay && unitsOf(items).length > 1 && state.pmView === "card" && pmCur(u)) ? splitPayHtml(u, items) : pmHtml(u);
       var blocked = state.paying || !items.length || !pmCur(u);
       html += '<div class="sticky stack">' + (state.paying ? '<div class="center muted"><span class="spin"></span> Procesando pago…</div>' : "") +
