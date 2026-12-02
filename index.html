@@ -523,7 +523,7 @@ a.arow{text-decoration:none}
       <p class="eyebrow">Cliente · compra desde su celular</p>
       <div class="phone">
         <div class="phone-brand"><b><span class="pbm"></span>Noct<em>e</em> <small>Tu trago, sin fila</small></b></div>
-        <div class="phone-top"><button type="button" class="menubtn" id="phoneNav" data-act="tab" data-v="ajustes" aria-label="Abrir ajustes"></button><strong>Nocte</strong><span>Elige tu disco</span></div>
+        <div class="phone-top"><button type="button" class="menubtn" id="phoneNav" data-act="tab" data-v="ajustes" aria-label="Abrir ajustes"></button><strong>Nocte</strong><span>Elige tu club</span></div>
         <div class="phone-body" id="phoneBody"></div>
       </div>
     </section>
@@ -532,7 +532,7 @@ a.arow{text-decoration:none}
       <p class="eyebrow">Barra · confirma la entrega y prepara frente al cliente</p>
       <div class="phone">
         <div class="phone-brand"><b><span class="pbm"></span>Noct<em>e</em> <small>Tu trago, sin fila</small></b></div>
-        <div class="phone-top"><button type="button" class="menubtn" id="barMenu" data-act="barMenu" aria-label="Mis discos" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong id="barTitle">Terminal de barra</strong><span class="barnow" id="barNow" aria-live="polite"></span></div>
+        <div class="phone-top"><button type="button" class="menubtn" id="barMenu" data-act="barMenu" aria-label="Mis clubes" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong id="barTitle">Terminal de barra</strong><span class="barnow" id="barNow" aria-live="polite"></span></div>
         <div class="phone-body" id="barBody">
       <div class="hi" id="barNote"><p class="hnote" style="margin:0;font-size:13.5px"><b>La bebida siempre se prepara frente al cliente.</b> Confirma la entrega al canjear su QR.</p></div>
       <div id="barPanel" class="card" hidden></div>
@@ -563,20 +563,20 @@ a.arow{text-decoration:none}
     </section>
 
     <section id="r-admin" class="role-view wide" hidden aria-label="Panel del administrador">
-      <p class="eyebrow">Administrador · todas las discos</p>
+      <p class="eyebrow">Administrador · todos los clubes</p>
       <div class="tabs" role="tablist" aria-label="Secciones del administrador" style="display:flex;max-width:460px">
-        <button class="tab" role="tab" id="a-discos" data-atab="discos" aria-selected="true">Discos</button>
+        <button class="tab" role="tab" id="a-discos" data-atab="discos" aria-selected="true">Clubes</button>
         <button class="tab" role="tab" id="a-pedidos" data-atab="pedidos" aria-selected="false">Pedidos</button>
         <button class="tab" role="tab" id="a-usuarios" data-atab="usuarios" aria-selected="false">Usuarios</button>
       </div>
-      <div id="av-pedidos" class="stack" hidden><div class="card"><h2>Todos los pedidos</h2><p class="small muted" style="margin:4px 0 12px">Puedes cambiar el estado de un pedido o eliminarlo.</p><label class="small muted" style="display:block;max-width:320px;margin:0 0 12px">Filtrar por disco<select id="orderClubSel" style="margin-top:4px"></select></label><div class="scroll-x"><table class="table" id="adminOrders"></table></div></div></div>
-      <div id="av-usuarios" class="stack" hidden><div class="card"><div class="row between wrap-row" style="margin-bottom:6px"><h2 style="margin:0">Todas las cuentas</h2><span class="small muted" id="userCount"></span></div><p class="small muted" style="margin:4px 0 12px">Todos los usuarios de todas las discos. Edita nombre, correo, teléfono y RUT (se guarda al salir del campo), cambia la disco de un gerente o elimina una cuenta.</p>
-        <div class="filters"><label class="small muted">Disco<select id="userClubSel"></select></label><label class="small muted">Rol<select id="userRoleSel"></select></label></div>
+      <div id="av-pedidos" class="stack" hidden><div class="card"><h2>Todos los pedidos</h2><p class="small muted" style="margin:4px 0 12px">Puedes cambiar el estado de un pedido o eliminarlo.</p><label class="small muted" style="display:block;max-width:320px;margin:0 0 12px">Filtrar por club<select id="orderClubSel" style="margin-top:4px"></select></label><div class="scroll-x"><table class="table" id="adminOrders"></table></div></div></div>
+      <div id="av-usuarios" class="stack" hidden><div class="card"><div class="row between wrap-row" style="margin-bottom:6px"><h2 style="margin:0">Todas las cuentas</h2><span class="small muted" id="userCount"></span></div><p class="small muted" style="margin:4px 0 12px">Todos los usuarios de todos los clubes. Edita nombre, correo, teléfono y RUT (se guarda al salir del campo), cambia el club de un gerente o elimina una cuenta.</p>
+        <div class="filters"><label class="small muted">Club<select id="userClubSel"></select></label><label class="small muted">Rol<select id="userRoleSel"></select></label></div>
         <div class="scroll-x"><table class="table" id="adminUsers"></table></div></div></div>
       <div id="av-discos" class="stack">
-        <div class="card"><div class="row between wrap-row" style="margin-bottom:10px"><h2 style="margin:0">Discos</h2><button type="button" class="btn sm" id="addClubBtn" data-act="addClubToggle">+ Agregar disco</button></div><div class="list" id="adminClubs"></div><div id="clubAddBox" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px">Nueva disco</h3><p class="small muted" style="margin:4px 0 12px">Parte con la carta base y se crea su gerente. Después el gerente edita productos y precios.</p>
+        <div class="card"><div class="row between wrap-row" style="margin-bottom:10px"><h2 style="margin:0">Clubes</h2><button type="button" class="btn sm" id="addClubBtn" data-act="addClubToggle">+ Agregar club</button></div><div class="list" id="adminClubs"></div><div id="clubAddBox" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px">Nuevo club</h3><p class="small muted" style="margin:4px 0 12px">Parte con la carta base y se crea su gerente. Después el gerente edita productos y precios.</p>
           <form class="form" id="clubForm" autocomplete="off" style="max-width:420px">
-            <label>Nombre de la disco<input id="cl-name" required></label>
+            <label>Nombre del club<input id="cl-name" required></label>
             <label>Dirección o barrio<input id="cl-addr" required></label>
             <label>Pasarela de pagos que usa el local<select id="cl-gw" required><option value="" disabled selected>Elige una pasarela</option><option>Webpay Plus (Transbank)</option><option>Mercado Pago</option><option>Flow</option><option>Khipu</option><option>Getnet</option><option>Otra</option></select></label>
             <label id="cl-gw2-l" hidden>¿Cuál?<input id="cl-gw2" placeholder="Nombre de la pasarela"></label>
@@ -585,7 +585,7 @@ a.arow{text-decoration:none}
             <label>Teléfono del gerente (formato +56 9 1234 5678)<input id="cl-gtel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
             <label>Contraseña (mínimo 6 caracteres)<input id="cl-gpass" type="password" required></label>
             <div id="clubMsg" aria-live="polite"></div>
-            <button class="btn" type="submit">Crear disco</button>
+            <button class="btn" type="submit">Crear club</button>
           </form></div></div>
         <div class="card stack" id="adminDetail"></div>
         <div class="card" id="teamCard">
@@ -610,7 +610,7 @@ a.arow{text-decoration:none}
     </section>
 
     <section id="r-gerente" class="role-view wide" hidden aria-label="Panel del gerente">
-      <div class="row between wrap-row" style="gap:10px"><p class="eyebrow" id="gTitle" style="margin:0">Gerente · resultados y equipo</p><span class="barnow" id="gerNow" aria-live="polite"></span><button type="button" class="hambtn" id="gerMenu" data-act="barMenu" aria-label="Mis discos" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+      <div class="row between wrap-row" style="gap:10px"><p class="eyebrow" id="gTitle" style="margin:0">Gerente · resultados y equipo</p><span class="barnow" id="gerNow" aria-live="polite"></span><button type="button" class="hambtn" id="gerMenu" data-act="barMenu" aria-label="Mis clubes" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
       <div id="gerPanel" class="card" hidden></div>
       <div class="tabs" id="gTabs" role="tablist" aria-label="Secciones del gerente" style="display:flex;max-width:460px">
         <button class="tab" role="tab" id="g-panel" data-gtab="panel" aria-selected="true">Panel</button>
@@ -623,7 +623,7 @@ a.arow{text-decoration:none}
       </div>
       <div id="gv-carta" class="stack" hidden>
         <div class="card">
-          <h2>Carta de tu disco</h2>
+          <h2>Carta de tu club</h2>
           <p class="small muted" style="margin:4px 0 12px">Edita nombres, precios y categorías. Los cambios se guardan al salir de cada campo y los clientes los ven al instante.</p>
           <div id="cartaBox"></div>
         </div>
@@ -831,7 +831,7 @@ a.arow{text-decoration:none}
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
         '<div class="field-l"><span class="fl">Soy</span><div class="tabs rolepick" role="radiogroup" aria-label="Tipo de cuenta" style="margin:6px 0 0"><button type="button" class="tab" role="radio" data-surole="cliente" aria-selected="true">Cliente<small>Pido y pago</small></button><button type="button" class="tab" role="radio" data-surole="barra" aria-selected="false">Barra<small>Entrego pedidos</small></button></div></div>' +
-        '<div class="field-l" id="suClubWrap" hidden><span class="fl">Disco donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente de la disco debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
+        '<div class="field-l" id="suClubWrap" hidden><span class="fl">Club donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente del club debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
         '<label id="suTelWrap" hidden>Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off"></label>' +
@@ -970,7 +970,7 @@ a.arow{text-decoration:none}
     nav.setAttribute("data-v", open ? "pedir" : "ajustes");
     nav.setAttribute("aria-label", open ? "Cerrar ajustes" : "Abrir ajustes");
     var cl = clubById(state.clubId), pt = document.querySelector("#r-cliente .phone-top");
-    if (pt) { pt.querySelector("strong").textContent = cl ? cl.name : "Elige tu disco"; pt.querySelector("span").textContent = cl ? (cl.addr || "") : "Disco donde vas a pedir hoy"; }
+    if (pt) { pt.querySelector("strong").textContent = cl ? cl.name : "Elige tu club"; pt.querySelector("span").textContent = cl ? (cl.addr || "") : "Club donde vas a pedir hoy"; }
     nav.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (open ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>') + "</svg>";
   }
   var AR_IC = {
@@ -994,7 +994,7 @@ a.arow{text-decoration:none}
     var h = '<h3 class="ph">Ajustes</h3><section class="spanel"><h4 class="sh">Cuenta</h4>' +
       '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
       '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '</section>' +
-      '<section class="spanel"><h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<div class="curclub"><span class="cc-ic">' + AR_IC.pin + '</span><div class="grow"><div class="cc-l">Estás en</div><div class="cc-n">' + esc(clubById(state.clubId).name) + '</div>' + (clubById(state.clubId).addr ? '<div class="cc-a">' + esc(clubById(state.clubId).addr) + '</div>' : '') + '</div><span class="cc-live">Activo</span></div>' : '') + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '</section>' +
+      '<section class="spanel"><h4 class="sh">Club</h4>' + (clubById(state.clubId) ? '<div class="curclub"><span class="cc-ic">' + AR_IC.pin + '</span><div class="grow"><div class="cc-l">Estás en</div><div class="cc-n">' + esc(clubById(state.clubId).name) + '</div>' + (clubById(state.clubId).addr ? '<div class="cc-a">' + esc(clubById(state.clubId).addr) + '</div>' : '') + '</div><span class="cc-live">Activo</span></div>' : '') + arow("clubs", "pin", "Cambiar de club", "Elige otro local") + '</section>' +
       '<section class="spanel"><h4 class="sh">Medios de pago</h4>';
     if (!u.methods.length) h += '<p class="small muted" style="margin:0">Aún no tienes medios de pago. Agrega uno y podrás pagar con un toque.</p>';
     h += '<div class="list">' + u.methods.map(function (m) {
@@ -1013,7 +1013,7 @@ a.arow{text-decoration:none}
     if (state.tab === "ajustes") { $("phoneBody").innerHTML = settingsHtml(u) + (state.pmModal ? pmModalHtml(u) : ""); return; }
     var html = "";
     if (state.screen === "clubs" || !clubById(state.clubId)) {
-      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿En qué disco estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
+      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿En qué club estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
         return '<button type="button" class="item clubbtn" data-act="club" data-v="' + esc(c.id) + '"><span class="ic">' + catIc("Tragos") + '</span><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div><span class=\"small\" style=\"color:var(--accent)\">" + (c.id === state.clubId ? "Actual" : "Elegir") + "</span></button>";
       }).join("") + "</div>";
       $("phoneBody").innerHTML = html; return;
@@ -1085,7 +1085,7 @@ a.arow{text-decoration:none}
     state.clubs = state.clubs.filter(function (x) { return x.id !== id; });
     if (live) queued("clubs/" + id, function () { return db.doc("clubs/" + id).delete(); });
   }
-  /* Registro de ventas en Google Sheets (una pestaña por disco, vía Apps Script) */
+  /* Registro de ventas en Google Sheets (una pestaña por club, vía Apps Script) */
   var SHEET_HOOK = "https://script.google.com/macros/s/AKfycby9U7kJES-6-4ZLZRoXgg_qmmz10wkBtp0G9beiFVedajpoyPLRQvtP7bMQiUYZ5LXG/exec", SHEET_KEY = "nocte-sheets-2026";
   var sheetQ = Promise.resolve();
   function sheetSend(p) {
@@ -1262,7 +1262,7 @@ a.arow{text-decoration:none}
     }).join("");
   }
   function addLocalHtml(u, others) {
-    return '<p class="small muted" style="margin:12px 0 8px">Postula a otro local. La solicitud le llega al gerente con tus datos y, si la aprueba, el local se suma a tus discos.</p>' +
+    return '<p class="small muted" style="margin:12px 0 8px">Postula a otro local. La solicitud le llega al gerente con tus datos y, si la aprueba, el local se suma a tus clubes.</p>' +
       '<input id="localQ" class="searchbox" type="search" placeholder="Buscar local por nombre o barrio" aria-label="Buscar local" autocomplete="off" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>";
   }
   function renderBarMenu(u) {
@@ -1270,19 +1270,19 @@ a.arow{text-decoration:none}
     var btn = $(px + "Menu"), p = $(px + "Panel"); if (!btn || !p) return;
     btn.setAttribute("aria-expanded", !!state.barMenu); p.hidden = !state.barMenu;
     if (px === "ger") {
-      btn.setAttribute("aria-label", state.barMenu ? "Cerrar menú" : "Mis discos");
+      btn.setAttribute("aria-label", state.barMenu ? "Cerrar menú" : "Mis clubes");
       btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (state.barMenu ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>') + "</svg>";
     }
     if (px === "bar") {
       var bm = $("barMain"), bn = $("barNote"); if (bm) bm.hidden = !!state.barMenu; if (bn) bn.hidden = !!state.barMenu;
-      btn.setAttribute("aria-label", state.barMenu ? "Cerrar menú" : "Mis discos");
+      btn.setAttribute("aria-label", state.barMenu ? "Cerrar menú" : "Mis clubes");
       btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (state.barMenu ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>') + "</svg>";
     }
-    var cb = $(px + "Now"), cc = clubById(actClub(u)); if (cb) { if (px === "bar") { $("barTitle").textContent = cc ? cc.name : "Terminal de barra"; cb.textContent = (cc && cc.addr ? cc.addr + " · " : "") + "Terminal de barra"; } else cb.innerHTML = "Disco actual<b>" + esc(cc ? cc.name : "") + "</b>"; }
+    var cb = $(px + "Now"), cc = clubById(actClub(u)); if (cb) { if (px === "bar") { $("barTitle").textContent = cc ? cc.name : "Terminal de barra"; cb.textContent = (cc && cc.addr ? cc.addr + " · " : "") + "Terminal de barra"; } else cb.innerHTML = "Club actual<b>" + esc(cc ? cc.name : "") + "</b>"; }
     if (!state.barMenu) return;
     var mine = clubsOf(u), ac = actClub(u), others = state.clubs.filter(function (c) { return mine.indexOf(c.id) < 0; });
     var keepQ = document.activeElement && document.activeElement.id === "localQ" ? document.activeElement.selectionStart : null;
-    p.innerHTML = acctHtml(u) + '<h3 style="margin:0 0 6px">Mis discos</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo ' + (px === "ger" ? "los datos" : "los pedidos") + ' de esa disco.</p><div class="list">' + mine.map(function (id) {
+    p.innerHTML = acctHtml(u) + '<h3 style="margin:0 0 6px">Mis clubes</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo ' + (px === "ger" ? "los datos" : "los pedidos") + ' de ese club.</p><div class="list">' + mine.map(function (id) {
       var c = clubById(id); if (!c) return "";
       return '<div class="row between wrap-row item' + (id === ac ? " here" : "") + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div>' +
         (id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
@@ -1307,7 +1307,7 @@ a.arow{text-decoration:none}
       bpn.hidden = false;
       bpn.innerHTML = acctHtml(u) + (rej
         ? '<h3 style="margin:0 0 6px">Tu solicitud fue rechazada</h3><p class="small muted" style="margin:0 0 4px">' + esc(rc ? rc.name : "El local") + " no aprobó tu solicitud. Puedes postular a otro local.</p>"
-        : '<h3 style="margin:0 0 6px">Esperando aprobación</h3><p class="small muted" style="margin:0 0 4px">Tu solicitud para trabajar en <b>' + esc(rc ? rc.name : "la disco") + "</b> está pendiente." + (gn ? " El gerente (" + esc(gn) + ") debe aprobarla" : " El gerente debe aprobarla") + " para que puedas entregar pedidos. Esta pantalla se actualiza sola cuando la acepte.</p>") +
+        : '<h3 style="margin:0 0 6px">Esperando aprobación</h3><p class="small muted" style="margin:0 0 4px">Tu solicitud para trabajar en <b>' + esc(rc ? rc.name : "el club") + "</b> está pendiente." + (gn ? " El gerente (" + esc(gn) + ") debe aprobarla" : " El gerente debe aprobarla") + " para que puedas entregar pedidos. Esta pantalla se actualiza sola cuando la acepte.</p>") +
         (others.length && (rej || (rq && rq.status !== "pendiente")) ? '<input id="localQ" class="searchbox" type="search" placeholder="Buscar local por nombre o barrio" aria-label="Buscar local" autocomplete="off" style="margin-top:10px" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>" : "") + fbHtml();
       return;
     }
@@ -1319,7 +1319,7 @@ a.arow{text-decoration:none}
       if (s.kind === "unknown") {
         h = '<div class="result bad"><h3>Código no válido</h3><div class="small">El código ' + esc(s.code) + " no existe. No entregues nada y pide al cliente que revise su pedido.</div></div>";
       } else if (s.kind === "other") {
-        h = '<div class="result bad"><h3>Pedido de otra disco</h3><div class="small">El código ' + esc(s.code) + " se pagó en otro local. No entregues nada.</div></div>";
+        h = '<div class="result bad"><h3>Pedido de otro club</h3><div class="small">El código ' + esc(s.code) + " se pagó en otro local. No entregues nada.</div></div>";
       } else if (s.kind === "self") {
         h = '<div class="result bad"><h3>No puedes canjear tu propio pedido</h3><div class="small">El código ' + esc(s.code) + " lo generó tu misma cuenta. Otro bartender debe entregarlo.</div></div>";
       } else if (s.kind === "busy") {
@@ -1417,7 +1417,7 @@ a.arow{text-decoration:none}
       return '<div class="card gsec"><h2 class="sect"><span class="sn">' + num + "</span>" + title + '</h2><p class="small muted" style="margin:4px 0 12px">' + note + '</p><div class="scroll-x"><table class="table"><thead><tr><th>Medida</th><th>' + l1 + "</th><th>" + l2 + "</th><th>Cambio</th></tr></thead><tbody>" +
         rows.map(function (x) { return "<tr><td>" + x[0] + '</td><td class="num"><b>' + x[1] + '</b></td><td class="num">' + x[2] + "</td><td>" + vr(x[3], x[4]) + "</td></tr>"; }).join("") + "</tbody></table></div>" + extra + "</div>";
     };
-    var cmp = cmpCard(2, "Esta noche frente a la misma noche de la semana pasada", "Una noche abre a las 22:00 y cierra a las 6:00 del día siguiente. Se compara con el mismo día de la semana anterior (" + esc(fmtD(prevKey)) + ")." + (prevOrders.length ? "" : " Ese día no hubo pedidos en esta disco."), "Esta noche", "Semana pasada", cs, ps, null, myOrders, prevOrders);
+    var cmp = cmpCard(2, "Esta noche frente a la misma noche de la semana pasada", "Una noche abre a las 22:00 y cierra a las 6:00 del día siguiente. Se compara con el mismo día de la semana anterior (" + esc(fmtD(prevKey)) + ")." + (prevOrders.length ? "" : " Ese día no hubo pedidos en este club."), "Esta noche", "Semana pasada", cs, ps, null, myOrders, prevOrders);
     var wd = new Date(curKey), wOff = (wd.getDay() + 6) % 7, wk0 = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff).getTime(), wk1 = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff + 7).getTime(), wkP = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff - 7).getTime();
     var wkCur = allOrders.filter(function (o) { var k = nightKey(o.paidAt); return k >= wk0 && k < wk1; }), wkPrev = allOrders.filter(function (o) { var k = nightKey(o.paidAt); return k >= wkP && k < wk0; });
     var cntN = function (os) { var m = {}; os.forEach(function (o) { m[nightKey(o.paidAt)] = 1; }); return Object.keys(m).length; };
@@ -1480,15 +1480,15 @@ a.arow{text-decoration:none}
   function delClose() { state.delKey = null; var m = document.getElementById("delModal"); if (m) m.remove(); }
   function delAsk(v) {
     var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1), t = "", b = "", need = "", lbl = "Eliminar";
-    if (kind === "club") { var c = clubById(key); need = c ? c.name : ""; t = "¿Eliminar la disco " + need + "?"; b = "Se borrarán también sus pedidos y las cuentas de gerente y barra que trabajan solo en ella. No se puede deshacer."; }
-    else if (kind === "team") { var tp = key.split(":"), tu = userById(tp[0]), tc = clubById(tp[1]); t = "¿Quitar a " + (tu ? tu.name : "esta persona") + (tc ? " de " + tc.name : "") + "?"; b = "Perderá el acceso a esta disco. Si no trabaja en otra, su cuenta se elimina."; lbl = "Quitar"; }
+    if (kind === "club") { var c = clubById(key); need = c ? c.name : ""; t = "¿Eliminar el club " + need + "?"; b = "Se borrarán también sus pedidos y las cuentas de gerente y barra que trabajan solo en él. No se puede deshacer."; }
+    else if (kind === "team") { var tp = key.split(":"), tu = userById(tp[0]), tc = clubById(tp[1]); t = "¿Quitar a " + (tu ? tu.name : "esta persona") + (tc ? " de " + tc.name : "") + "?"; b = "Perderá el acceso a este club. Si no trabaja en otra, su cuenta se elimina."; lbl = "Quitar"; }
     else if (kind === "user") { var uu = userById(key); t = "¿Eliminar la cuenta de " + (uu ? uu.name : "este usuario") + "?"; b = "No se puede deshacer."; }
     else { t = "¿Eliminar el pedido " + key + "?"; b = "No se puede deshacer."; }
     state.delKey = v;
     var old = document.getElementById("delModal"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "delModal"; d.className = "mback"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
     d.innerHTML = '<div class="mcard"><div class="pmbox"><b>' + esc(t) + '</b><p class="small muted" style="margin:6px 0 10px">' + esc(b) + '</p>' +
-      (need ? '<label class="small muted">Para confirmar, escribe el nombre de la disco <b>exactamente igual</b> a como aparece aquí, respetando mayúsculas, minúsculas, tildes y espacios: <b style="color:#ff8585">' + esc(need) + '</b><input id="delName" autocomplete="off" placeholder="' + esc(need) + '"></label>' : "") +
+      (need ? '<label class="small muted">Para confirmar, escribe el nombre del club <b>exactamente igual</b> a como aparece aquí, respetando mayúsculas, minúsculas, tildes y espacios: <b style="color:#ff8585">' + esc(need) + '</b><input id="delName" autocomplete="off" placeholder="' + esc(need) + '"></label>' : "") +
       '<div class="row wrap-row" style="margin-top:12px"><button type="button" class="btn sm danger" id="delOk" data-act="delOk"' + (need ? " disabled" : "") + '>' + lbl + '</button><button type="button" class="btn sm ghost" data-act="delNo">Cancelar</button></div></div></div>';
     document.body.appendChild(d); d.setAttribute("data-need", need);
     var inp = document.getElementById("delName"); if (inp) inp.focus();
@@ -1515,29 +1515,29 @@ a.arow{text-decoration:none}
     if (!clubById(state.adminClub)) state.adminClub = state.clubs[0] ? state.clubs[0].id : null;
     var t = state.atab || "discos";
     ["discos", "pedidos", "usuarios"].forEach(function (k) { $("a-" + k).setAttribute("aria-selected", t === k); $("av-" + k).hidden = t !== k; });
-    var cname = function (id) { var c = clubById(id); return c ? c.name : "(disco eliminada)"; };
+    var cname = function (id) { var c = clubById(id); return c ? c.name : "(club eliminado)"; };
     if (t === "discos") {
       $("adminClubs").innerHTML = state.clubs.map(function (c) {
         var g = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(c.id) >= 0; }).map(function (x) { return x.name; }).join(", ") || "sin gerente";
         return '<div class="item clubbtn row between wrap-row" role="button" tabindex="0" data-act="clubSel" data-v="' + esc(c.id) + '"' + (c.id === state.adminClub ? ' aria-pressed="true"' : "") + '><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Gerente: " + esc(g) + " · Pasarela: " + esc(gwOf(c)) + "</div></div>" + delBtn("club:" + c.id, "Quitar") + "</div>";
       }).join("");
       $("adminClubs").hidden = !!state.addClub;
-      $("clubAddBox").hidden = !state.addClub; $("addClubBtn").textContent = state.addClub ? "Cerrar" : "+ Agregar disco";
+      $("clubAddBox").hidden = !state.addClub; $("addClubBtn").textContent = state.addClub ? "Cerrar" : "+ Agregar club";
       var ac = clubById(state.adminClub);
       if (ac) {
         var os = state.orders.filter(function (o) { return clubIdOf(o) === ac.id; }), ven = os.reduce(function (s2, o) { return s2 + totalOf(o.items, o.clubId); }, 0);
         var staff = state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).indexOf(ac.id) >= 0; });
         $("adminDetail").innerHTML = '<h2>' + esc(ac.name) + '</h2><div class="tiles">' + tile("Pedidos pagados", os.length) + tile("Ventas", money(ven)) + tile("Entregas confirmadas", os.filter(function (o) { return o.status !== "pagado"; }).length + " de " + os.length) + tile("Equipo", staff.length) + '</div>' +
-          '<div class="citem cedit" data-club="' + esc(ac.id) + '" style="grid-template-columns:1fr 1fr auto"><label class="cfl"><span>Nombre de la disco</span><input data-cf="name" aria-label="Nombre de la disco" value="' + esc(ac.name) + '"></label><label class="cfl"><span>Dirección</span><input data-cf="addr" aria-label="Dirección" value="' + esc(ac.addr || "") + '"></label>' + delBtn("club:" + ac.id, "Eliminar disco") + '</div>' +
-          '<p class="small muted" style="margin:8px 0 0">Eliminar una disco borra también sus pedidos y las cuentas de gerente y barra que trabajan solo en ella.</p>';
-      } else $("adminDetail").innerHTML = '<p class="muted">No hay discos. Crea la primera abajo.</p>';
+          '<div class="citem cedit" data-club="' + esc(ac.id) + '" style="grid-template-columns:1fr 1fr auto"><label class="cfl"><span>Nombre del club</span><input data-cf="name" aria-label="Nombre del club" value="' + esc(ac.name) + '"></label><label class="cfl"><span>Dirección</span><input data-cf="addr" aria-label="Dirección" value="' + esc(ac.addr || "") + '"></label>' + delBtn("club:" + ac.id, "Eliminar club") + '</div>' +
+          '<p class="small muted" style="margin:8px 0 0">Eliminar un club borra también sus pedidos y las cuentas de gerente y barra que trabajan solo en él.</p>';
+      } else $("adminDetail").innerHTML = '<p class="muted">No hay clubes. Crea el primero abajo.</p>';
       $("teamCard").hidden = !ac;
       if (ac) {
         var tm = state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).indexOf(ac.id) >= 0; }).sort(function (a3, b3) { return a3.role.localeCompare(b3.role) || a3.name.localeCompare(b3.name); });
         $("teamTitle").textContent = "Equipo de " + ac.name;
         $("teamList").innerHTML = tm.map(function (x) {
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
-        }).join("") || '<p class="small muted" style="margin:0">Esta disco aún no tiene equipo.</p>';
+        }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
@@ -1548,7 +1548,7 @@ a.arow{text-decoration:none}
         $("teamTitle").textContent = "Equipo de " + ac.name;
         $("teamList").innerHTML = tm.map(function (x) {
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
-        }).join("") || '<p class="small muted" style="margin:0">Esta disco aún no tiene equipo.</p>';
+        }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
@@ -1559,17 +1559,17 @@ a.arow{text-decoration:none}
       $("adminCartaTitle").parentNode.hidden = !!state.addClub;
     } else if (t === "pedidos") {
       if (state.ordClub && !clubById(state.ordClub)) state.ordClub = "";
-      var oopts = '<option value="">Todas las discos</option>' + state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === state.ordClub ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
+      var oopts = '<option value="">Todos los clubes</option>' + state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === state.ordClub ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
       if ($("orderClubSel").innerHTML !== oopts) $("orderClubSel").innerHTML = oopts;
       var list = state.orders.filter(function (o) { return !state.ordClub || clubIdOf(o) === state.ordClub; }).sort(function (a2, b2) { return b2.paidAt - a2.paidAt; });
-      $("adminOrders").innerHTML = "<thead><tr><th>Disco</th><th>Código</th><th>Cliente</th><th>Pedido</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>" + list.map(function (o) {
+      $("adminOrders").innerHTML = "<thead><tr><th>Club</th><th>Código</th><th>Cliente</th><th>Pedido</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>" + list.map(function (o) {
         var cu = userById(o.userId);
         return "<tr><td>" + esc(cname(clubIdOf(o))) + '</td><td class="num">' + esc(o.code) + "</td><td>" + esc(cu ? cu.name : "—") + "</td><td>" + o.items.map(function (i) { return i.q + "× " + esc(lineOf(i, o.clubId).name); }).join(", ") + '</td><td class="num">' + money(totalOf(o.items, o.clubId)) + '</td><td><select class="oedit" data-code="' + esc(o.code) + '" aria-label="Estado"><option value="pagado"' + (o.status === "pagado" ? " selected" : "") + '>Pagado</option><option value="entregado"' + (o.status !== "pagado" ? " selected" : "") + ">Entregado</option></select></td><td>" + delBtn("order:" + o.code, "Eliminar") + "</td></tr>";
-      }).join("") + (list.length ? "" : '<tr><td colspan="7" class="muted">No hay pedidos en esta disco.</td></tr>') + "</tbody>";
+      }).join("") + (list.length ? "" : '<tr><td colspan="7" class="muted">No hay pedidos en este club.</td></tr>') + "</tbody>";
     } else {
       var rolOpts = '<option value="">Todos los roles</option>' + ["cliente", "barra", "gerente", "admin"].map(function (r) { return '<option value="' + r + '"' + (r === state.usrRole ? " selected" : "") + ">" + ROLES[r] + "</option>"; }).join("");
       if (state.usrClub && !clubById(state.usrClub)) state.usrClub = "";
-      var cluOpts = '<option value="">Todas las discos</option>' + state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === state.usrClub ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
+      var cluOpts = '<option value="">Todos los clubes</option>' + state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === state.usrClub ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
       if ($("userRoleSel").innerHTML !== rolOpts) $("userRoleSel").innerHTML = rolOpts;
       if ($("userClubSel").innerHTML !== cluOpts) $("userClubSel").innerHTML = cluOpts;
       var uclubs = function (x) {
@@ -1579,7 +1579,7 @@ a.arow{text-decoration:none}
       var us = state.users.filter(function (x) { return (!state.usrRole || x.role === state.usrRole) && (!state.usrClub || uclubs(x).indexOf(state.usrClub) >= 0); })
         .sort(function (a2, b2) { return a2.role.localeCompare(b2.role) || a2.name.localeCompare(b2.name); });
       $("userCount").textContent = us.length + (us.length === 1 ? " cuenta" : " cuentas");
-      $("adminUsers").innerHTML = "<thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>RUT</th><th>Disco</th><th>Pedidos</th><th></th></tr></thead><tbody>" + us.map(function (x) {
+      $("adminUsers").innerHTML = "<thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>RUT</th><th>Club</th><th>Pedidos</th><th></th></tr></thead><tbody>" + us.map(function (x) {
         var staffRole = x.role === "barra" || x.role === "gerente", dl = uclubs(x);
         var dc = dl.length ? dl.map(function (id) { return esc(cname(id)); }).join(", ") : "—";
         var opts = state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === clubIdOf(x) ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
@@ -1587,7 +1587,7 @@ a.arow{text-decoration:none}
         var inp = function (f, lab, ph, ml) { return '<input class="uedit" data-uid="' + esc(x.id) + '" data-f="' + f + '" aria-label="' + lab + '" placeholder="' + ph + '"' + (ml ? ' maxlength="' + ml + '"' : "") + ' value="' + esc(x[f] || "") + '">'; };
         return "<tr><td>" + inp("name", "Nombre", "", 0) + "</td><td>" + inp("email", "Correo", "", 0) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td>" +
           (staffRole ? inp("tel", "Teléfono", "+56 9 1234 5678", 16) : (x.tel ? esc(x.tel) : "—")) + "</td><td>" + (staffRole ? inp("rut", "RUT", "12.345.678-5", 12) : (x.rut ? esc(x.rut) : "—")) + "</td><td>" +
-          (x.role === "gerente" && clubsOf(x).length === 1 ? '<select class="uedit" data-uid="' + esc(x.id) + '" data-f="clubId" aria-label="Disco">' + opts + "</select>" : dc) + '</td><td class="num">' + (x.role === "cliente" ? np : "—") + "</td><td>" + (x.id === u.id ? "" : delBtn("user:" + x.id, "Eliminar")) + "</td></tr>";
+          (x.role === "gerente" && clubsOf(x).length === 1 ? '<select class="uedit" data-uid="' + esc(x.id) + '" data-f="clubId" aria-label="Club">' + opts + "</select>" : dc) + '</td><td class="num">' + (x.role === "cliente" ? np : "—") + "</td><td>" + (x.id === u.id ? "" : delBtn("user:" + x.id, "Eliminar")) + "</td></tr>";
       }).join("") + (us.length ? "" : '<tr><td colspan="8" class="muted">No hay cuentas con ese filtro.</td></tr>') + "</tbody>";
     }
   }
@@ -1836,7 +1836,7 @@ a.arow{text-decoration:none}
       if (!rutValid(sr2)) { m.innerHTML = '<div class="msg">' + esc(RUT_MSG) + "</div>"; return; }
       var bt = state.users.filter(function (x) { return x.role === "barra" && x.rut === sr2; })[0];
       if (!bt) { m.innerHTML = '<div class="msg">No hay ningún bartender registrado con ese RUT. Pídele que cree su cuenta de Barra con su RUT.</div>'; return; }
-      if (clubsOf(bt).indexOf(gc2) >= 0) { m.innerHTML = '<div class="msg">' + esc(bt.name) + " ya está en el equipo de esta disco.</div>"; return; }
+      if (clubsOf(bt).indexOf(gc2) >= 0) { m.innerHTML = '<div class="msg">' + esc(bt.name) + " ya está en el equipo de este club.</div>"; return; }
       bt.clubIds = clubsOf(bt).concat([gc2]); bt.requests = (bt.requests || []).map(function (r) { return r.clubId === gc2 ? Object.assign({}, r, { status: "aprobada" }) : r; }); saveUser(bt);
       m.innerHTML = '<div class="msg ok">' + esc(bt.name) + " se agregó al equipo.</div>";
       e.target.reset(); renderGerente();
@@ -1857,7 +1857,7 @@ a.arow{text-decoration:none}
       if (gp.length < 6) { am.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
       var ng = { id: "g" + Date.now().toString(36), name: gn, email: ge, pass: gp, role: "gerente", clubId: nc.id, tel: gtl };
       state.clubs.push(nc); state.users.push(ng); saveClub(nc); saveUser(ng); state.adminClub = nc.id;
-      am.innerHTML = '<div class="msg ok">Disco creada con la carta base. Edita sus productos y precios abajo.</div>'; state.addClub = false;
+      am.innerHTML = '<div class="msg ok">Club creado con la carta base. Edita sus productos y precios abajo.</div>'; state.addClub = false;
       e.target.reset(); renderAdmin();
     } else if (id === "teamForm") {
       e.preventDefault();
