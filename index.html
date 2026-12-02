@@ -492,6 +492,13 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
 .spanel .list{margin-top:4px}
 
 a.arow{text-decoration:none}
+.curclub{display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 10px;border-radius:20px;background:linear-gradient(135deg,rgba(255,90,146,.2),rgba(92,225,230,.1));border:1px solid rgba(255,90,146,.4);box-shadow:0 0 24px rgba(255,90,146,.12)}
+.curclub .grow{flex:1;min-width:0}
+.curclub .cc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,90,146,.22);color:#ff5a92;flex:none}
+.curclub .cc-l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#a9a7c0)}
+.curclub .cc-n{font-size:24px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,#ff5a92,#ffb27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.curclub .cc-a{font-size:13px;color:var(--muted,#a9a7c0);margin-top:2px}
+.curclub .cc-live{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(92,225,230,.15);color:#5ce1e6;flex:none}
 </style>
 </head>
 <body>
@@ -981,7 +988,7 @@ a.arow{text-decoration:none}
     var h = '<h3 class="ph">Ajustes</h3><section class="spanel"><h4 class="sh">Cuenta</h4>' +
       '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
       '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '</section>' +
-      '<section class="spanel"><h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<p class="small muted" style="margin:0">Ahora estás en <b style="color:var(--accent);font-weight:700">' + esc(clubById(state.clubId).name) + '</b>.</p>' : '') + '' + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '</section>' +
+      '<section class="spanel"><h4 class="sh">Disco</h4>' + (clubById(state.clubId) ? '<div class="curclub"><span class="cc-ic">' + AR_IC.pin + '</span><div class="grow"><div class="cc-l">Estás en</div><div class="cc-n">' + esc(clubById(state.clubId).name) + '</div>' + (clubById(state.clubId).addr ? '<div class="cc-a">' + esc(clubById(state.clubId).addr) + '</div>' : '') + '</div><span class="cc-live">Activo</span></div>' : '') + arow("clubs", "pin", "Cambiar de disco", "Elige otro local") + '</section>' +
       '<section class="spanel"><h4 class="sh">Medios de pago</h4>';
     if (!u.methods.length) h += '<p class="small muted" style="margin:0">Aún no tienes medios de pago. Agrega uno y podrás pagar con un toque.</p>';
     h += '<div class="list">' + u.methods.map(function (m) {
