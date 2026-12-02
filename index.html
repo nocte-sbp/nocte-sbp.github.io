@@ -299,7 +299,9 @@ select option:checked, select option:hover { background: #ff5a92 linear-gradient
 .client-name { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--ink); }
 #orderList .lines { margin: 6px 0; }
 #orderList .lines li { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #5ce1e6; text-shadow: 0 0 14px rgba(92,225,230,.4); letter-spacing: -.01em; }
-.credit b { color: #5ce1e6; font-weight: 700; text-shadow: 0 0 14px rgba(92,225,230,.45); }
+.credit b { color: #5ce1e6; font-weight: 700; text-shadow: 0 0 8px rgba(92,225,230,.6), 0 0 20px rgba(92,225,230,.38); }
+.credit-link { text-decoration: none; color: inherit; }
+.credit-link:hover b, .credit-link:focus-visible b { text-shadow: 0 0 10px rgba(92,225,230,.75), 0 0 26px rgba(92,225,230,.45); }
 footer { margin: 24px auto 0; color: var(--muted); font-size: 13px; max-width: 75ch; text-align: center; }
 .clubbtn { width: 100%; text-align: left; color: inherit; cursor: pointer; font: inherit; }
 .clubbtn[aria-pressed="true"] { border-color: var(--accent); }
@@ -581,7 +583,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
   </div>
 
   <footer><span id="syncState" class="sync"></span> Antes de operar hay que revisar la emisión de boletas.</footer>
-  <p class="credit">Creado por <b>Smart Business Performance</b></p>
+  <p class="credit">Creado por <a class="credit-link" href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener noreferrer"><b>Smart Business Performance</b></a></p>
 </div>
 
 <script>
