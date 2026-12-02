@@ -941,7 +941,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     if (cats.indexOf(state.cat) < 0) state.cat = cats[0] || CATS[0];
     var items = cartItems(), count = items.reduce(function (s, i) { return s + i.q; }, 0), total = totalOf(items, state.clubId);
     if (state.screen === "menu") {
-      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿Qué te sirvo hoy?</p><p class="hnote"><b>Tu bebida siempre se sirve frente a ti.</b> Canjea tu QR en la barra.</p></div>';
+      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿Qué te sirvo hoy?</p><p class="hnote"><b>Tu bebida siempre se sirve frente a ti.</b> Canjea tu QR directamente en la barra.</p></div>';
       html += '<div class="chips" role="group" aria-label="Categorías">' + cats.map(function (c) {
         return '<button class="chip" data-act="cat" data-v="' + c + '" aria-pressed="' + (state.cat === c) + '">' + catIc(c, 16) + (c === "Cigarros" ? "Cigarros y vapers" : c) + "</button>";
       }).join("") + "</div>";
