@@ -882,7 +882,7 @@ body { background: radial-gradient(70% 45% at 12% 0%, rgba(255,90,146,.24), tran
     nav.setAttribute("data-v", open ? "pedir" : "ajustes");
     nav.setAttribute("aria-label", open ? "Cerrar ajustes" : "Abrir ajustes");
     var cl = clubById(state.clubId), pt = document.querySelector("#r-cliente .phone-top");
-    if (pt) { pt.querySelector("strong").textContent = cl ? cl.name : "Elige tu disco"; pt.querySelector("span").textContent = cl ? (cl.addr || "") + " · Pedido sin fila de caja" : "Disco donde vas a pedir hoy"; }
+    if (pt) { pt.querySelector("strong").textContent = cl ? cl.name : "Elige tu disco"; pt.querySelector("span").textContent = cl ? (cl.addr || "") : "Disco donde vas a pedir hoy"; }
     nav.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (open ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>') + "</svg>";
   }
   function outHtml() { return '<button type="button" class="btn ghost danger" data-act="switchAcct" style="width:100%;margin-top:14px;color:#ff6b6b;border-color:rgba(255,107,107,.4)">Cerrar sesión</button>'; }
