@@ -533,7 +533,7 @@ a.arow{text-decoration:none}
 .ordcard{display:flex;flex-direction:column;padding:16px;max-height:84vh;overflow:hidden}
 .ordhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
 .ordscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:calc(84vh - 110px);padding-right:2px}
-.ordchips{margin:0 0 10px;flex-wrap:wrap}
+.ordchips{margin:0 0 12px}
 .ordscroll{max-height:calc(84vh - 160px)}
 </style>
 </head>
@@ -1138,7 +1138,8 @@ a.arow{text-decoration:none}
     var all = myOrdersList(u), ids = [];
     all.forEach(function (o) { var c = clubIdOf(o); if (ids.indexOf(c) < 0) ids.push(c); });
     var sel = ids.indexOf(state.ordClub) >= 0 ? state.ordClub : "", mine = sel ? all.filter(function (o) { return clubIdOf(o) === sel; }) : all;
-    var chips = ids.length > 1 ? '<div class="chips ordchips" role="group" aria-label="Filtrar por club"><button type="button" class="chip" data-act="ordClub" data-v="" aria-pressed="' + !sel + '">Todos</button>' + ids.map(function (c) { var cl = clubById(c); return '<button type="button" class="chip" data-act="ordClub" data-v="' + esc(c) + '" aria-pressed="' + (sel === c) + '">' + esc(cl ? cl.name : "Club") + "</button>"; }).join("") + "</div>" : "";
+    var selName = sel ? (clubById(sel) || {}).name || "Club" : "Todos los clubes", opt = function (v, nm) { return '<button type="button" class="ddo" role="option" data-act="ordClub" data-v="' + esc(v) + '" aria-selected="' + (sel === v) + '">' + esc(nm) + "</button>"; };
+    var chips = ids.length > 1 ? '<div class="dd ordchips"><button type="button" class="ddb" data-act="dd" aria-haspopup="listbox" aria-label="Filtrar por club"><span class="ddl">' + esc(selName) + "</span>" + CHEV + '</button><div class="ddm" role="listbox" hidden>' + opt("", "Todos los clubes") + ids.map(function (c) { var cl = clubById(c); return opt(c, cl ? cl.name : "Club"); }).join("") + "</div></div>" : "";
     return '<div class="mback" id="ordModal" role="dialog" aria-modal="true" aria-label="Mis pedidos"><div class="mcard ordcard"><div class="ordhead"><div><h3 style="margin:0">Mis pedidos</h3><p class="small muted" style="margin:2px 0 0">Con el bartender que te atendió</p></div><button type="button" class="btn sm ghost" data-act="ordClose">Cerrar</button></div>' + chips +
       (mine.length ? '<div class="ordscroll list">' + mine.map(function (o) {
         var cl = clubById(clubIdOf(o)), ts = o.deliveredAt || o.paidAt, d = new Date(ts).toLocaleDateString("es-CL", { day: "numeric", month: "short" });
@@ -1448,8 +1449,8 @@ a.arow{text-decoration:none}
       var c = clubById(id); if (!c) return "";
       return '<div class="row between wrap-row item' + (id === ac ? " here" : "") + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div>' +
         (id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
-        (mine.length > 1 ? '<button type="button" class="btn sm ghost danger" data-act="barDel" data-v="' + esc(id) + '">Quitar</button>' : "") + "</div>";
-    }).join("") + "</div>" + (others.length ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar local") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
+        (mine.length > 1 && px !== "ger" ? '<button type="button" class="btn sm ghost danger" data-act="barDel" data-v="' + esc(id) + '">Quitar</button>' : "") + "</div>";
+    }).join("") + "</div>" + (others.length && px !== "ger" ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar local") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div><button type="button" class="btn sm ghost" data-act="barAdd" data-v="' + esc(c.id) + '">Agregar</button></div>';
     }).join("") + "</div>") : "") : "");
     p.insertAdjacentHTML("beforeend", fbHtml());
@@ -1520,6 +1521,7 @@ a.arow{text-decoration:none}
 
   /* ---------- Gerente ---------- */
   function tile(l, v) { return '<div class="tile"><span class="small muted">' + l + '</span><b class="num">' + v + "</b></div>"; }
+  var CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   /* horario de atención de la barra: lo define el gerente o el admin de cada club (por defecto 22:00 a 06:00) */
   function hrMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function clubHours(cid) { var c = clubById(cid) || {}, o = hrMin(c.open), x = hrMin(c.close); return { open: o == null ? "22:00" : c.open, close: x == null ? "06:00" : c.close }; }
@@ -1618,7 +1620,7 @@ a.arow{text-decoration:none}
 
   function cartaHtml(c) {
     if (!c) return "";
-    var CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
     var dd = function (sel, inputId) {
       return '<div class="dd" data-f="cat">' + (inputId ? '<input type="hidden" id="' + inputId + '" value="' + esc(sel) + '">' : "") + '<button type="button" class="ddb" data-act="dd" aria-haspopup="listbox"><span class="ddl">' + catIc(sel, 16) + " " + (sel === "Cigarros" ? "Cigarros y vapers" : sel) + "</span>" + CHEV + '</button><div class="ddm" role="listbox" hidden>' +
         CATS.map(function (k) { return '<button type="button" class="ddo" role="option" data-act="ddPick" data-v="' + k + '" aria-selected="' + (k === sel) + '">' + catIc(k, 16) + " " + (k === "Cigarros" ? "Cigarros y vapers" : k) + "</button>"; }).join("") + "</div></div>";
@@ -1813,7 +1815,7 @@ a.arow{text-decoration:none}
       }
     }
     else if (act === "cartaCat") { state.cartaCat = v; renderCartas(); }
-    else if (act === "addLocal") { state.addLocal = !state.addLocal; renderAll(); }
+    else if (act === "addLocal" && me().role !== "gerente") { state.addLocal = !state.addLocal; renderAll(); }
     else if (act === "switchAcct") { doLogout(b); }
     else if (act === "clubs") { if (!state.paying) { state.screen = "clubs"; state.tab = "pedir"; renderPhone(); } }
     else if (act === "club") {
@@ -1835,8 +1837,8 @@ a.arow{text-decoration:none}
         saveUser(tu); renderAll();
       }
     }
-    else if (act === "barAdd") { var bu1 = me(), l1 = clubsOf(bu1).concat([v]); setClubs(bu1, l1, v); }
-    else if (act === "barDel") { var bu2 = me(), l2 = clubsOf(bu2).filter(function (x) { return x !== v; }); setClubs(bu2, l2, actClub(bu2) === v ? l2[0] : actClub(bu2)); }
+    else if (act === "barAdd" && me().role !== "gerente") { var bu1 = me(), l1 = clubsOf(bu1).concat([v]); setClubs(bu1, l1, v); }
+    else if (act === "barDel" && me().role !== "gerente") { var bu2 = me(), l2 = clubsOf(bu2).filter(function (x) { return x !== v; }); setClubs(bu2, l2, actClub(bu2) === v ? l2[0] : actClub(bu2)); }
     else if (act === "addTeamToggle") { state.addTeam = !state.addTeam; renderAdmin(); }
     else if (act === "addClubToggle") { state.addClub = !state.addClub; renderAdmin(); }
     else if (act === "del") { delAsk(v); }
