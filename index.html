@@ -509,6 +509,10 @@ a.arow{text-decoration:none}
 .tipbox .chips{flex-wrap:wrap}
 .order.tipped{border-left:4px solid #ffc457}
 .pill.tippill{background:rgba(255,196,87,.2);color:#ffc457;border:1px solid rgba(255,196,87,.5);font-weight:700}
+.vipbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(255,196,87,.1);border:1px solid rgba(255,196,87,.35)}
+.order.bigo{border-left:4px solid #ffc457;background:linear-gradient(90deg,rgba(255,196,87,.14),transparent 60%)}
+.pill.bigpill{background:#ffc457;color:#2a1c00;font-weight:800}
+.tipline.bigline{background:#ffc457;color:#2a1c00;font-weight:800}
 </style>
 </head>
 <body>
@@ -799,12 +803,12 @@ a.arow{text-decoration:none}
     return c;
   }
 
-  function qrSvg(text, tip) {
+  function qrSvg(text, color) {
     if (typeof qrcode !== "function") { return '<div class="code">' + esc(text) + "</div>"; }
     var qr = qrcode(0, "M"); qr.addData(text); qr.make();
     var n = qr.getModuleCount(), q = 2, size = n + q * 2, d = "";
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + q) + " " + (r + q) + "h1v1h-1z";
-    return '<svg viewBox="0 0 ' + size + " " + size + '" role="img" aria-label="Código QR del pedido" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="' + (tip ? "#0a6b35" : "#111") + '"/></svg>';
+    return '<svg viewBox="0 0 ' + size + " " + size + '" role="img" aria-label="Código QR del pedido" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="' + (color || "#111") + '"/></svg>';
   }
   function linesHtml(items, clubId) {
     return '<ul class="lines">' + items.map(function (i) { return "<li>" + i.q + " × " + esc(lineOf(i, clubId).name) + "</li>"; }).join("") + "</ul>";
@@ -951,6 +955,10 @@ a.arow{text-decoration:none}
       m("none", "Sin propina") + m("15", "15% · " + money(tipMin(total))) + m("20", "20% · " + money(Math.round(total * 0.2 / 100) * 100)) + m("custom", "Otro monto") + "</div>" +
       (t.mode === "custom" ? '<label class="small muted" style="display:block;margin-top:8px">Monto de la propina en pesos (mínimo ' + money(tipMin(total)) + ')<input id="tipAmt" type="number" inputmode="numeric" min="' + tipMin(total) + '" step="100" placeholder="Ej: ' + tipMin(total) + '" value="' + (t.amt || "") + '"></label><div id="tipErr" class="small" style="color:#ff8585;margin-top:6px"' + (tipBad(total) ? "" : " hidden") + ">La propina mínima es " + money(tipMin(total)) + " (15%).</div>" : "") + "</div>";
   }
+  /* pedido grande: desde el monto que fija el gerente/admin del club el QR es dorado y se atiende primero aunque no lleve propina */
+  function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
+  function isBig(o) { var m = vipMinOf(clubIdOf(o)); return m > 0 && totalOf(o.items, clubIdOf(o)) >= m; }
+  function qrColor(o) { return isBig(o) ? "#a06a00" : (o.tip > 0 ? "#0a6b35" : "#111"); }
   function tipsAcc(u) { return state.orders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === u.id && o.tip > 0; }).reduce(function (a, o) { return a + o.tip; }, 0); }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
   function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
@@ -1080,7 +1088,7 @@ a.arow{text-decoration:none}
       if (multi) html += '<div><h3 class="ph">Tus ' + os.length + " QR</h3><p class=\"small muted\" style=\"margin:4px 0 0\">Uno por bebida. Cada código sirve una sola vez, puedes compartirlos.</p></div>";
       os.forEach(function (o) {
         var used = o.status !== "pagado";
-        html += '<div class="tkt"><div class="tkt-top"><span class="pill ' + o.status + '">' + statusLabel(o.status) + '</span><div class="qr-box' + (used ? " used" : "") + '">' + qrSvg(o.code, o.tip > 0) + '</div><div class="code">' + esc(o.code) + '</div></div>' +
+        html += '<div class="tkt"><div class="tkt-top"><span class="pill ' + o.status + '">' + statusLabel(o.status) + '</span><div class="qr-box' + (used ? " used" : "") + '">' + qrSvg(o.code, qrColor(o)) + '</div><div class="code">' + esc(o.code) + '</div></div>' +
           '<div class="tkt-cut" aria-hidden="true"></div><div class="tkt-bot"><div class="row between"><span class="small muted">' + (multi ? "Valor" : "Total pagado") + '</span><b class="num">' + money(totalOf(o.items, o.clubId)) + "</b></div>" + (o.tip ? '<div class="row between"><span class="small muted">Propina</span><b class="num">' + money(o.tip) + "</b></div>" : "") + (o.pmLabel ? '<div class="small muted">Pagado con ' + esc(o.pmLabel) + "</div>" : "") + linesHtml(o.items, o.clubId) + "</div></div>";
       });
       var pend = os.filter(function (o) { return o.status === "pagado"; });
@@ -1359,7 +1367,7 @@ a.arow{text-decoration:none}
       } else {
         var o = findOrder(s.code), cu = userById(o.userId);
         if (o.status === "pagado") {
-          h = '<div class="result wait"><h3>Pedido válido, falta entregar</h3><div class="small">Cliente: ' + esc(cu ? cu.name : "sin nombre") + '</div><div class="code" style="text-align:left;font-size:18px">' + esc(o.code) + "</div>" + linesHtml(o.items, o.clubId) + (o.tip ? '<div class="tipline">Propina para ti: <b>' + money(o.tip) + "</b></div>" : "") +
+          h = '<div class="result wait"><h3>Pedido válido, falta entregar</h3><div class="small">Cliente: ' + esc(cu ? cu.name : "sin nombre") + '</div><div class="code" style="text-align:left;font-size:18px">' + esc(o.code) + "</div>" + linesHtml(o.items, o.clubId) + (isBig(o) ? '<div class="tipline bigline">Pedido grande, atiéndelo primero</div>' : "") + (o.tip ? '<div class="tipline">Propina para ti: <b>' + money(o.tip) + "</b></div>" : "") +
             '<div class="row wrap-row" style="margin-top:12px"><button class="btn sm confirmbtn" data-act="redeem">Confirmar entrega</button><button class="btn sm cancelbtn" data-act="cancelScan">Cancelar</button></div></div>';
         } else if (o.status !== "pagado" && s.justRedeemed) {
           h = '<div class="result ok"><h3>Entrega confirmada</h3><div class="small">Prepara y entrega el pedido frente al cliente.</div>' + linesHtml(o.items, o.clubId) + (o.tip ? '<div class="tipline">El cliente te dejó <b>' + money(o.tip) + "</b> de propina. Propinas acumuladas: <b>" + money(tipsAcc(u)) + "</b></div>" : "") + "</div>";
@@ -1373,6 +1381,7 @@ a.arow{text-decoration:none}
     var list = state.orders.filter(function (o) { return clubIdOf(o) === ac; }).sort(function (a, b) {
       var pa = a.status === "pagado", pb = b.status === "pagado";
       if (pa !== pb) return pa ? -1 : 1;
+      if (pa && isBig(a) !== isBig(b)) return isBig(a) ? -1 : 1;
       if (pa && (a.tip > 0) !== (b.tip > 0)) return a.tip > 0 ? -1 : 1;
       return pa ? a.paidAt - b.paidAt : b.paidAt - a.paidAt;
     });
@@ -1380,7 +1389,7 @@ a.arow{text-decoration:none}
       var cu = userById(o.userId), editing = state.noteFor === o.code;
       var noteHtml = o.note ? '<div class="note"><b>Nota:</b> ' + esc(o.note) + '<span class="muted small"> · ' + esc(o.noteBy || "") + (o.noteAt ? " " + hhmm(o.noteAt) : "") + "</span></div>" : "";
       var noteForm = editing ? '<form id="noteForm" class="field note-form" autocomplete="off"><input id="noteInput" aria-label="Nota del pedido" maxlength="140" placeholder="Ej. sin hielo, cliente espera en la barra 2"><button class="btn sm" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="noteCancel">Cancelar</button></form>' : "";
-      return '<div class="order' + (o.tip > 0 ? " tipped" : "") + '"><div class="row between wrap-row"><span class="client-name">' + esc(cu ? cu.name : "Cliente") + '</span><span>' + (o.tip > 0 ? '<span class="pill tippill">Con propina ' + money(o.tip) + "</span> " : "") + '<span class="pill ' + o.status + '">' + statusLabel(o.status) + "</span></span></div>" +
+      return '<div class="order' + (isBig(o) ? " bigo" : (o.tip > 0 ? " tipped" : "")) + '"><div class="row between wrap-row"><span class="client-name">' + esc(cu ? cu.name : "Cliente") + '</span><span>' + (isBig(o) ? '<span class="pill bigpill">Pedido grande</span> ' : "") + (o.tip > 0 ? '<span class="pill tippill">Con propina ' + money(o.tip) + "</span> " : "") + '<span class="pill ' + o.status + '">' + statusLabel(o.status) + "</span></span></div>" +
         '<div class="small muted"><span class="code" style="font-size:13px">' + esc(o.code) + "</span> · pedido a las " + hhmm(o.paidAt) + " · " + money(totalOf(o.items, o.clubId)) + (o.tobacco ? " · incluye tabaco" : "") + "</div>" + linesHtml(o.items, o.clubId) + noteHtml + noteForm +
         '<div class="row wrap-row" style="gap:8px"><button class="btn sm ghost" data-act="scan" data-v="' + o.code + '">Escanear con la cámara</button><button class="btn sm ghost" data-act="copy" data-v="' + o.code + '">Copiar código</button>' + (editing ? "" : '<button class="btn sm ghost" data-act="noteEdit" data-v="' + o.code + '">' + (o.note ? "Editar nota" : "Agregar nota") + "</button>") + "</div></div>";
     }).join("") || '<p class="muted">Aún no hay pedidos.</p>';
@@ -1493,7 +1502,8 @@ a.arow{text-decoration:none}
       var n = k === "Todos" ? all.length : all.filter(function (m) { return m.cat === k; }).length;
       return '<button type="button" class="chip" data-act="cartaCat" data-v="' + k + '" aria-pressed="' + (fc === k) + '">' + (k === "Todos" ? "" : catIc(k, 16)) + (k === "Cigarros" ? "Cigarros y vapers" : k) + " · " + n + "</button>";
     }).join("") + "</div>";
-    return chips + '<div class="stack">' + all.filter(function (m) { return fc === "Todos" || m.cat === fc; }).map(function (m) {
+    var vip = '<div class="vipbox" data-club="' + esc(c.id) + '"><label><b>Monto desde el cual el QR es dorado</b><span class="small muted" style="display:block;margin:2px 0 6px">Los pedidos de este monto o más salen con QR dorado y se atienden primero en la barra, aunque no lleven propina. Déjalo en 0 para no usarlo.</span><input data-vip type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej: 50000" value="' + (+c.vipMin > 0 ? +c.vipMin : "") + '" aria-label="Monto desde el cual el QR es dorado"></label></div>';
+    return vip + chips + '<div class="stack">' + all.filter(function (m) { return fc === "Todos" || m.cat === fc; }).map(function (m) {
       return '<div class="citem" data-club="' + esc(c.id) + '" data-item="' + esc(m.id) + '"><input data-f="name" aria-label="Nombre" value="' + esc(m.name) + '"><input data-f="price" type="number" min="0" step="100" aria-label="Precio" value="' + m.price + '">' + dd(m.cat) + '<button type="button" class="btn sm ghost danger" data-act="itemDel" data-v="' + esc(m.id) + '" data-club="' + esc(c.id) + '">Quitar</button></div>';
     }).join("") + '</div><form class="citem add" id="itemForm" data-club="' + esc(c.id) + '" autocomplete="off"><input id="ni-name" aria-label="Nombre del producto nuevo" placeholder="Producto nuevo" required><input id="ni-price" type="number" min="0" step="100" aria-label="Precio" placeholder="Precio" required>' + dd(fc === "Todos" ? "Tragos" : fc, "ni-cat") + '<button class="btn sm" type="submit">Agregar</button></form>';
   }
@@ -1802,6 +1812,10 @@ a.arow{text-decoration:none}
         if (ef === "email" && state.users.some(function (x) { return x.id !== eu.id && x.email.toLowerCase() === ev.toLowerCase(); })) { tg.value = eu.email; return; }
         eu[ef] = ev; if (ef === "clubId") eu.clubIds = [ev]; saveUser(eu);
       } else if (eu) tg.value = eu[ef] || "";
+      return;
+    }
+    if (tg.getAttribute && tg.hasAttribute("data-vip")) {
+      var vc = clubById(tg.closest("[data-club]").getAttribute("data-club")); if (vc) { vc.vipMin = Math.max(0, Math.floor(+tg.value || 0)); tg.value = vc.vipMin || ""; saveClub(vc); renderAll(); }
       return;
     }
     if (tg.getAttribute && tg.getAttribute("data-cf")) {
