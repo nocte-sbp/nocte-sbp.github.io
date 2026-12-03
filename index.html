@@ -1479,9 +1479,7 @@ a.arow{text-decoration:none}
     var list = state.orders.filter(function (o) { return clubIdOf(o) === ac; }).sort(function (a, b) {
       var pa = a.status === "pagado", pb = b.status === "pagado";
       if (pa !== pb) return pa ? -1 : 1;
-      if (pa && isBig(a) !== isBig(b)) return isBig(a) ? -1 : 1;
-      if (pa && (a.tip > 0) !== (b.tip > 0)) return a.tip > 0 ? -1 : 1;
-      return pa ? a.paidAt - b.paidAt : b.paidAt - a.paidAt;
+      return a.paidAt - b.paidAt;
     });
     $("orderList").innerHTML = list.map(function (o) {
       var cu = userById(o.userId);
