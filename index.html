@@ -294,8 +294,6 @@ select option:checked, select option:hover { background: #ff5a92 linear-gradient
 .table th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .scroll-x { overflow-x: auto; }
 .credit { margin: 28px 0 0; padding-bottom: 6px; text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-.note { margin: 4px 0; padding: 8px 10px; border-left: 3px solid #5ce1e6; background: rgba(92,225,230,.08); border-radius: 8px; font-size: 14px; }
-.note-form { margin: 6px 0; }
 .client-name { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--ink); }
 #orderList .lines { margin: 6px 0; }
 #orderList .lines li { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #5ce1e6; text-shadow: 0 0 14px rgba(92,225,230,.4); letter-spacing: -.01em; }
@@ -1477,14 +1475,11 @@ a.arow{text-decoration:none}
       return pa ? a.paidAt - b.paidAt : b.paidAt - a.paidAt;
     });
     $("orderList").innerHTML = list.map(function (o) {
-      var cu = userById(o.userId), editing = state.noteFor === o.code;
-      var noteHtml = o.note ? '<div class="note"><b>Nota:</b> ' + esc(o.note) + '<span class="muted small"> · ' + esc(o.noteBy || "") + (o.noteAt ? " " + hhmm(o.noteAt) : "") + "</span></div>" : "";
-      var noteForm = editing ? '<form id="noteForm" class="field note-form" autocomplete="off"><input id="noteInput" aria-label="Nota del pedido" maxlength="140" placeholder="Ej. sin hielo, cliente espera en la barra 2"><button class="btn sm" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="noteCancel">Cancelar</button></form>' : "";
+      var cu = userById(o.userId);
       return '<div class="order' + (isBig(o) ? " bigo" : (o.tip > 0 ? " tipped" : "")) + '"><div class="row between wrap-row"><span class="client-name">' + esc(cu ? cu.name : "Cliente") + '</span><span>' + (isBig(o) ? '<span class="pill bigpill">Pedido grande</span> ' : "") + (o.tip > 0 ? '<span class="pill tippill">Con propina ' + money(o.tip) + "</span> " : "") + '<span class="pill ' + o.status + '">' + statusLabel(o.status) + "</span></span></div>" +
-        '<div class="small muted"><span class="code" style="font-size:13px">' + esc(o.code) + "</span> · pedido a las " + hhmm(o.paidAt) + " · " + money(totalOf(o.items, o.clubId)) + (o.tobacco ? " · incluye tabaco" : "") + "</div>" + linesHtml(o.items, o.clubId) + noteHtml + noteForm +
-        '<div class="row wrap-row" style="gap:8px"><button class="btn sm ghost" data-act="scan" data-v="' + o.code + '">Escanear con la cámara</button><button class="btn sm ghost" data-act="copy" data-v="' + o.code + '">Copiar código</button>' + (editing ? "" : '<button class="btn sm ghost" data-act="noteEdit" data-v="' + o.code + '">' + (o.note ? "Editar nota" : "Agregar nota") + "</button>") + "</div></div>";
+        '<div class="small muted"><span class="code" style="font-size:13px">' + esc(o.code) + "</span> · pedido a las " + hhmm(o.paidAt) + " · " + money(totalOf(o.items, o.clubId)) + (o.tobacco ? " · incluye tabaco" : "") + "</div>" + linesHtml(o.items, o.clubId) +
+        '<div class="row wrap-row" style="gap:8px"><button class="btn sm ghost" data-act="scan" data-v="' + o.code + '">Escanear con la cámara</button><button class="btn sm ghost" data-act="copy" data-v="' + o.code + '">Copiar código</button>' + "</div></div>";
     }).join("") || '<p class="muted">Aún no hay pedidos.</p>';
-    var ni = $("noteInput"); if (ni) { ni.value = state.noteDraft || ""; if (state.noteFocus) { ni.focus(); state.noteFocus = false; } }
   }
 
   /* ---------- Gerente ---------- */
@@ -1810,8 +1805,6 @@ a.arow{text-decoration:none}
     else if (act === "plus") { state.unitPm = {}; state.cart[v] = (state.cart[v] || 0) + 1; updateQty(v); }
     else if (act === "minus") { state.unitPm = {}; state.cart[v] = Math.max(0, (state.cart[v] || 0) - 1); updateQty(v); }
     else if (act === "camOpen") { camStart(); }
-    else if (act === "noteEdit") { var no = findOrder(v); state.noteFor = v; state.noteDraft = no && no.note ? no.note : ""; state.noteFocus = true; renderBar(); }
-    else if (act === "noteCancel") { state.noteFor = null; state.noteDraft = ""; renderBar(); }
     else if (act === "copy") {
       state.clip = v;
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).catch(function () {}); } catch (x) {}
@@ -1928,7 +1921,7 @@ a.arow{text-decoration:none}
     if (f === "price") m.price = Math.max(0, Math.round(+e.target.value) || 0); else if (f === "name") { if (e.target.value.trim()) m.name = e.target.value.trim(); } else m[f] = e.target.value;
     saveClub(c);
   });
-  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "noteInput") state.noteDraft = e.target.value; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
+  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
   document.addEventListener("change", function (e) {
     if (e.target.id === "splitChk") { state.splitOnPay = e.target.checked; renderPhone(); }
     if (e.target.className === "unitpm") { state.unitPm[+e.target.getAttribute("data-unit")] = e.target.value; renderPhone(); }
@@ -2017,11 +2010,6 @@ a.arow{text-decoration:none}
       if (!telValid(ttel)) { tmm.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
       tn.tel = ttel;
       state.users.push(tn); saveUser(tn); state.addTeam = false; tmm.innerHTML = ""; e.target.reset(); renderAdmin();
-    } else if (id === "noteForm") {
-      e.preventDefault();
-      var nc = state.noteFor, nt = ($("noteInput").value || "").trim().slice(0, 140), nu = me();
-      if (nc && nu) patchOrder(nc, nt ? { note: nt, noteBy: nu.name, noteAt: Date.now() } : { note: "", noteBy: nu.name, noteAt: Date.now() });
-      state.noteFor = null; state.noteDraft = ""; renderBar();
     } else if (id === "redeemForm") {
       e.preventDefault(); scanCode($("codeInput").value);
     }
