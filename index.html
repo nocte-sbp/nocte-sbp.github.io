@@ -533,6 +533,8 @@ a.arow{text-decoration:none}
 .ordcard{display:flex;flex-direction:column;padding:16px;max-height:84vh;overflow:hidden}
 .ordhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
 .ordscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:calc(84vh - 110px);padding-right:2px}
+.ordchips{margin:0 0 10px;flex-wrap:wrap}
+.ordscroll{max-height:calc(84vh - 160px)}
 </style>
 </head>
 <body>
@@ -1133,8 +1135,11 @@ a.arow{text-decoration:none}
     return '<section class="spanel"><h4 class="sh">Mis pedidos</h4>' + arow("ordOpen", "list", "Ver mis pedidos", n ? n + (n === 1 ? " pedido retirado" : " pedidos retirados") + ", con el bartender que te atendió" : "Aún no has retirado pedidos", "") + "</section>";
   }
   function ordModalHtml(u) {
-    var mine = myOrdersList(u);
-    return '<div class="mback" id="ordModal" role="dialog" aria-modal="true" aria-label="Mis pedidos"><div class="mcard ordcard"><div class="ordhead"><div><h3 style="margin:0">Mis pedidos</h3><p class="small muted" style="margin:2px 0 0">Con el bartender que te atendió</p></div><button type="button" class="btn sm ghost" data-act="ordClose">Cerrar</button></div>' +
+    var all = myOrdersList(u), ids = [];
+    all.forEach(function (o) { var c = clubIdOf(o); if (ids.indexOf(c) < 0) ids.push(c); });
+    var sel = ids.indexOf(state.ordClub) >= 0 ? state.ordClub : "", mine = sel ? all.filter(function (o) { return clubIdOf(o) === sel; }) : all;
+    var chips = ids.length > 1 ? '<div class="chips ordchips" role="group" aria-label="Filtrar por club"><button type="button" class="chip" data-act="ordClub" data-v="" aria-pressed="' + !sel + '">Todos</button>' + ids.map(function (c) { var cl = clubById(c); return '<button type="button" class="chip" data-act="ordClub" data-v="' + esc(c) + '" aria-pressed="' + (sel === c) + '">' + esc(cl ? cl.name : "Club") + "</button>"; }).join("") + "</div>" : "";
+    return '<div class="mback" id="ordModal" role="dialog" aria-modal="true" aria-label="Mis pedidos"><div class="mcard ordcard"><div class="ordhead"><div><h3 style="margin:0">Mis pedidos</h3><p class="small muted" style="margin:2px 0 0">Con el bartender que te atendió</p></div><button type="button" class="btn sm ghost" data-act="ordClose">Cerrar</button></div>' + chips +
       (mine.length ? '<div class="ordscroll list">' + mine.map(function (o) {
         var cl = clubById(clubIdOf(o)), ts = o.deliveredAt || o.paidAt, d = new Date(ts).toLocaleDateString("es-CL", { day: "numeric", month: "short" });
         var items = o.items.map(function (i) { var m = lineOf(i, o.clubId); return i.q + " × " + m.name; }).join(", ");
@@ -1856,7 +1861,8 @@ a.arow{text-decoration:none}
     else if (act === "camClose") { camStop(); }
     else if (act === "split") { state.currentCodes = splitOrder(state.currentCodes[0]); renderPhone(); }
     else if (act === "pmPick") { state.pmView = "pick"; renderPhone(); }
-    else if (act === "ordOpen") { state.ordModal = true; renderPhone(); }
+    else if (act === "ordOpen") { state.ordModal = true; state.ordClub = ""; renderPhone(); }
+    else if (act === "ordClub") { state.ordClub = v || ""; renderPhone(); }
     else if (act === "ordClose") { state.ordModal = false; renderPhone(); }
     else if (act === "pmAdd") { state.pmView = "card"; state.pmModal = true; renderPhone(); var fi = $("pm-name"); if (fi) fi.focus(); }
     else if (act === "tab") { if (!state.paying) { state.tab = v; state.setAdd = false; state.fromCart = false; state.pmView = "card"; renderPhone(); } }
