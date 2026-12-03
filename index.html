@@ -958,7 +958,7 @@ a.arow{text-decoration:none}
   function tipHtml() {
     var t = state.tip || { mode: "none" }, m = function (k, l) { return '<button type="button" class="chip" data-act="tipSel" data-v="' + k + '" aria-pressed="' + (t.mode === k) + '">' + l + "</button>"; };
     var dn = t.draft ? +t.draft : 0, okd = tipValid(dn);
-    return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional. Quienes dejan propina se atienden primero y el monto le llega directo al bartender.</p><div class="chips" role="group" aria-label="Propina">' +
+    return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional. Los pedidos con propina generan un QR color dorado y el monto le llega directo al bartender.</p><div class="chips" role="group" aria-label="Propina">' +
       m("none", "Sin propina") + m("1000", "$1.000") + m("1500", "$1.500") + m("2000", "$2.000") + m("custom", t.ok ? "Otro: " + money(t.amt) : "Otro monto") + "</div>" +
       (t.mode === "custom" ? '<div class="tipcustom"><label class="small muted" for="tipAmt" style="display:block;margin-top:8px">Monto de la propina (desde ' + money(TIP_MIN) + ", de $500 en $500)</label>" +
         '<div class="row" style="gap:8px;margin-top:6px"><input id="tipAmt" class="grow" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: $3.000" value="' + (t.draft ? money(dn) : "") + '"><button type="button" class="btn sm" id="tipOk" data-act="tipOk"' + (okd && !t.ok ? "" : " disabled") + ">" + (t.ok ? "Aceptada ✓" : "Aceptar") + '</button></div>' +
