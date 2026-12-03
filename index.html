@@ -706,9 +706,9 @@ a.arow{text-decoration:none}
     function priced(p) { return DEFAULT_MENU.filter(function (m) { return p[m.id] != null; }).map(function (m) { return Object.assign({}, m, { price: p[m.id] }); }); }
     var c2 = priced(CLUB_PRICES.c2); c2.splice(4, 0, { id: "botella-pisco", cat: "Tragos", name: "Botella de pisco", desc: "Con 4 bebidas", price: 45000 });
     return [
-      { id: "c1", name: "Club Demo", addr: "Av. del Mar", menu: baseMenu() },
-      { id: "c2", name: "Neón", addr: "Barrio Bellavista", menu: c2 },
-      { id: "c3", name: "Eclipse", addr: "Providencia", menu: priced(CLUB_PRICES.c3) }
+      { id: "c1", name: "Club Demo", addr: "Av. del Mar", menu: baseMenu(), vipMin: 25000 },
+      { id: "c2", name: "Neón", addr: "Barrio Bellavista", menu: c2, vipMin: 40000 },
+      { id: "c3", name: "Eclipse", addr: "Providencia", menu: priced(CLUB_PRICES.c3), vipMin: 25000 }
     ];
   }
 
@@ -756,7 +756,44 @@ a.arow{text-decoration:none}
       { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
     ];
   }
-  function seedOrders() { return []; }
+  function seedOrders() {
+    var clubs = seedClubs(), now = Date.now(), n = 0, out = [], used = {};
+    var codes = ["K7M2-9QXD","R4TV-8HNB","W3ZC-5PLF","D9XJ-2MGA","H6QN-7YKE","B2FS-4RWT","M8PA-3CVU","T5GE-6NJX","Y4LD-9ZBH","F7UK-2QSM","C3WR-8AEP","N9HV-5TXD","S2JB-7LGK","P6MQ-4DYC","X8TA-3FNZ","G5CE-9WUR","V4KH-6BSJ","Z7NL-2PQA","E3DY-8MXT","J9RF-5GKV","A6UW-4HCN"];
+    var card = "Débito Banco de Chile \u00b7\u00b7\u00b7\u00b7 4821", cred = "Crédito BCI \u00b7\u00b7\u00b7\u00b7 1190", acc = "Cuenta BancoEstado \u00b7\u00b7\u00b7\u00b7 5502";
+    function mk(cid, list, status, minAgo, tip, pm) {
+      var c = clubs.filter(function (x) { return x.id === cid; })[0], tobacco = false;
+      var items = list.map(function (l) {
+        var m = c.menu.filter(function (x) { return x.id === l[0]; })[0], r = { id: m.id, q: l[1], n: m.name, p: m.price, c: m.cat };
+        if (m.tobacco) { r.t = true; tobacco = true; } return r;
+      });
+      var o = { code: codes[n++], clubId: cid, userId: "u1", items: items, status: status, paidAt: now - minAgo * 60000, tobacco: tobacco, pmLabel: pm };
+      if (tip) o.tip = tip;
+      if (status !== "pagado") { var t = now - (minAgo - 4) * 60000; o.redeemedAt = t; o.deliveredAt = t; o.redeemedBy = "Barra Nocte"; o.redeemedById = "u3"; }
+      out.push(o);
+    }
+    mk("c1", [["piscola", 2]], "pagado", 3, 0, card);
+    mk("c1", [["pisco-sour", 1], ["mojito", 1]], "pagado", 6, 1500, cred);
+    mk("c1", [["gin-tonic", 4]], "pagado", 9, 0, acc);
+    mk("c1", [["gin-tonic", 2], ["cajetilla", 1]], "pagado", 12, 2000, card);
+    mk("c1", [["lager", 2], ["agua", 1]], "entregado", 35, 0, cred);
+    mk("c1", [["mojito", 2]], "entregado", 50, 1000, card);
+    mk("c1", [["gin-tonic", 4]], "entregado", 70, 0, acc);
+    mk("c2", [["piscola", 2]], "pagado", 2, 0, cred);
+    mk("c2", [["mojito", 1], ["lager", 1]], "pagado", 5, 1500, card);
+    mk("c2", [["botella-pisco", 1]], "pagado", 8, 0, acc);
+    mk("c2", [["gin-tonic", 2], ["cajetilla", 1]], "pagado", 11, 2000, cred);
+    mk("c2", [["ipa", 2]], "entregado", 30, 0, card);
+    mk("c2", [["pisco-sour", 2]], "entregado", 55, 1000, acc);
+    mk("c2", [["botella-pisco", 1]], "entregado", 80, 0, cred);
+    mk("c3", [["lager", 3]], "pagado", 4, 0, card);
+    mk("c3", [["piscola", 1], ["pisco-sour", 1]], "pagado", 7, 1500, acc);
+    mk("c3", [["gin-tonic", 5]], "pagado", 10, 0, cred);
+    mk("c3", [["mojito", 3], ["energetica", 2]], "pagado", 13, 2000, card);
+    mk("c3", [["bebida", 2]], "entregado", 40, 0, acc);
+    mk("c3", [["gin-tonic", 2]], "entregado", 60, 1000, cred);
+    mk("c3", [["gin-tonic", 5]], "entregado", 85, 0, card);
+    return out;
+  }
   var state = {
     users: seedUsers(),
     uid: null,
