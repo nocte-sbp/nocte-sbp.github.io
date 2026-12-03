@@ -502,6 +502,11 @@ a.arow{text-decoration:none}
 #delOk{background:#e50914;color:#fff;border:1px solid #ff3b3b;font-weight:800;box-shadow:0 0 18px rgba(229,9,20,.45)}
 #delOk:hover:not(:disabled){background:#ff1a26}
 #delOk:disabled{background:#e50914;opacity:.35;box-shadow:none;cursor:not-allowed}
+.tipacc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(255,196,87,.18),rgba(255,90,146,.12));border:1px solid rgba(255,196,87,.4);font-weight:600}
+.tipacc b{font-size:20px;color:#ffc457}
+.tipline{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(255,196,87,.15);color:#ffd88a;font-size:14px}
+.tipline b{color:#ffc457}
+.tipbox .chips{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -552,6 +557,7 @@ a.arow{text-decoration:none}
           </div>
           <div id="camMsg" aria-live="polite"></div>
         </div>
+        <div id="tipAcc" class="tipacc" hidden></div>
         <div id="scanResult" aria-live="polite"></div>
         <div class="card">
           <h2>Pedidos de la noche</h2>
@@ -926,6 +932,21 @@ a.arow{text-decoration:none}
     if (!cur) return '<button type="button" class="pmadd big" data-act="pmAdd">+ Agrega un medio de pago para pagar</button>';
     return '<div class="pmcur"><span class="ic">' + pmIc(cur.kind) + '</span><div class="grow"><div class="small muted">Pagar con</div><div class="name">' + esc(pmLabel(cur)) + '</div></div><button type="button" class="btn sm ghost" data-act="pmPick">Cambiar</button></div>';
   }
+  /* propina: la elige el cliente al pagar; va aparte de la venta y queda para el bartender que entrega */
+  function tipOf(total) {
+    var t = state.tip || { mode: "none" };
+    if (t.mode === "5") return Math.round(total * 0.05 / 100) * 100;
+    if (t.mode === "10") return Math.round(total * 0.1 / 100) * 100;
+    if (t.mode === "custom") return Math.max(0, Math.floor(+t.amt || 0));
+    return 0;
+  }
+  function tipHtml(total) {
+    var t = state.tip || { mode: "none" }, m = function (k, l) { return '<button type="button" class="chip" data-act="tipSel" data-v="' + k + '" aria-pressed="' + (t.mode === k) + '">' + l + "</button>"; };
+    return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional y le llega directo al bartender que te atienda.</p><div class="chips" role="group" aria-label="Propina">' +
+      m("none", "Sin propina") + m("5", "5% · " + money(Math.round(total * 0.05 / 100) * 100)) + m("10", "10% · " + money(Math.round(total * 0.1 / 100) * 100)) + m("custom", "Otro monto") + "</div>" +
+      (t.mode === "custom" ? '<label class="small muted" style="display:block;margin-top:8px">Monto de la propina en pesos<input id="tipAmt" type="number" inputmode="numeric" min="0" step="100" placeholder="Ej: 1000" value="' + (t.amt || "") + '"></label>' : "") + "</div>";
+  }
+  function tipsAcc(u) { return state.orders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === u.id && o.tip > 0; }).reduce(function (a, o) { return a + o.tip; }, 0); }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
   function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
   function splitPayHtml(u, items) {
@@ -1042,9 +1063,11 @@ a.arow{text-decoration:none}
       }).join("") + '</div>';
       if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo, y podrás pagar bebidas distintas con distintos medios de pago.</span></span></label>';
       html += (state.splitOnPay && unitsOf(items).length > 1 && state.pmView === "card" && pmCur(u)) ? splitPayHtml(u, items) : pmHtml(u);
-      var blocked = state.paying || !items.length || !pmCur(u);
+      var blocked = state.paying || !items.length || !pmCur(u), tip = tipOf(total);
+      html += tipHtml(total);
       html += '<div class="sticky stack">' + (state.paying ? '<div class="center muted"><span class="spin"></span> Procesando pago…</div>' : "") +
-        '<button class="btn glow" data-act="pay"' + (blocked ? " disabled" : "") + ">Pagar " + money(total) + "</button>" +
+        (tip ? '<div class="row between small"><span class="muted">Pedido ' + money(total) + " + propina " + money(tip) + "</span></div>" : "") +
+        '<button class="btn glow" data-act="pay"' + (blocked ? " disabled" : "") + ">Pagar " + money(total + tip) + "</button>" +
         '<button class="btn ghost" data-act="back"' + (state.paying ? " disabled" : "") + ">Seguir pidiendo</button></div>";
     } else {
       var os = state.currentCodes.map(findOrder).filter(Boolean), multi = os.length > 1;
@@ -1053,7 +1076,7 @@ a.arow{text-decoration:none}
       os.forEach(function (o) {
         var used = o.status !== "pagado";
         html += '<div class="tkt"><div class="tkt-top"><span class="pill ' + o.status + '">' + statusLabel(o.status) + '</span><div class="qr-box' + (used ? " used" : "") + '">' + qrSvg(o.code) + '</div><div class="code">' + esc(o.code) + '</div></div>' +
-          '<div class="tkt-cut" aria-hidden="true"></div><div class="tkt-bot"><div class="row between"><span class="small muted">' + (multi ? "Valor" : "Total pagado") + '</span><b class="num">' + money(totalOf(o.items, o.clubId)) + "</b></div>" + (o.pmLabel ? '<div class="small muted">Pagado con ' + esc(o.pmLabel) + "</div>" : "") + linesHtml(o.items, o.clubId) + "</div></div>";
+          '<div class="tkt-cut" aria-hidden="true"></div><div class="tkt-bot"><div class="row between"><span class="small muted">' + (multi ? "Valor" : "Total pagado") + '</span><b class="num">' + money(totalOf(o.items, o.clubId)) + "</b></div>" + (o.tip ? '<div class="row between"><span class="small muted">Propina</span><b class="num">' + money(o.tip) + "</b></div>" : "") + (o.pmLabel ? '<div class="small muted">Pagado con ' + esc(o.pmLabel) + "</div>" : "") + linesHtml(o.items, o.clubId) + "</div></div>";
       });
       var pend = os.filter(function (o) { return o.status === "pagado"; });
       if (pend.length) html += '<p class="small muted center" style="margin:0">Muestra ' + (multi ? "cada código" : "este código") + " en la barra. " + (multi ? "Cada uno sirve" : "Sirve") + " una sola vez y tu pedido se prepara frente a ti." + "" + "</p>";
@@ -1331,16 +1354,17 @@ a.arow{text-decoration:none}
       } else {
         var o = findOrder(s.code), cu = userById(o.userId);
         if (o.status === "pagado") {
-          h = '<div class="result wait"><h3>Pedido válido, falta entregar</h3><div class="small">Cliente: ' + esc(cu ? cu.name : "sin nombre") + '</div><div class="code" style="text-align:left;font-size:18px">' + esc(o.code) + "</div>" + linesHtml(o.items, o.clubId) +
+          h = '<div class="result wait"><h3>Pedido válido, falta entregar</h3><div class="small">Cliente: ' + esc(cu ? cu.name : "sin nombre") + '</div><div class="code" style="text-align:left;font-size:18px">' + esc(o.code) + "</div>" + linesHtml(o.items, o.clubId) + (o.tip ? '<div class="tipline">Propina para ti: <b>' + money(o.tip) + "</b></div>" : "") +
             '<div class="row wrap-row" style="margin-top:12px"><button class="btn sm confirmbtn" data-act="redeem">Confirmar entrega</button><button class="btn sm cancelbtn" data-act="cancelScan">Cancelar</button></div></div>';
         } else if (o.status !== "pagado" && s.justRedeemed) {
-          h = '<div class="result ok"><h3>Entrega confirmada</h3><div class="small">Prepara y entrega el pedido frente al cliente.</div>' + linesHtml(o.items, o.clubId) + "</div>";
+          h = '<div class="result ok"><h3>Entrega confirmada</h3><div class="small">Prepara y entrega el pedido frente al cliente.</div>' + linesHtml(o.items, o.clubId) + (o.tip ? '<div class="tipline">El cliente te dejó <b>' + money(o.tip) + "</b> de propina. Propinas acumuladas: <b>" + money(tipsAcc(u)) + "</b></div>" : "") + "</div>";
         } else {
           h = '<div class="result bad"><h3>Código ya usado</h3><div class="small">Este pedido lo entregó ' + (o.redeemedBy ? esc(o.redeemedBy) + " " : "") + "a las " + hhmm(o.redeemedAt) + ". Un código sirve una sola vez, no entregues otra vez.</div></div>";
         }
       }
     }
     res.innerHTML = h;
+    var ta = $("tipAcc"); if (ta) { var tsum = tipsAcc(u); ta.hidden = !tsum; ta.innerHTML = tsum ? 'Propinas acumuladas <b>' + money(tsum) + "</b>" : ""; }
     var list = state.orders.filter(function (o) { return clubIdOf(o) === ac; }).sort(function (a, b) {
       var pa = a.status === "pagado", pb = b.status === "pagado";
       if (pa !== pb) return pa ? -1 : 1;
@@ -1714,21 +1738,22 @@ a.arow{text-decoration:none}
       var items = cartItems(), u = me();
       state.paying = true; renderPhone();
       setTimeout(function () {
-        var units = unitsOf(items);
+        var units = unitsOf(items), tipAll = tipOf(totalOf(items, state.clubId));
         if (state.splitOnPay && units.length > 1) {
-          var gid = newCode(), now = Date.now(), cid = state.clubId;
+          var gid = newCode(), now = Date.now(), cid = state.clubId, share = Math.floor(tipAll / units.length);
           state.currentCodes = units.map(function (it, i) {
-            var n = { code: newCode(), clubId: cid, userId: u.id, items: snap([it], cid), status: "pagado", paidAt: now, tobacco: !!lineOf(it, cid).tobacco, pmLabel: pmLabel(unitMethod(u, i)), group: gid };
+            var n = { code: newCode(), clubId: cid, userId: u.id, items: snap([it], cid), status: "pagado", paidAt: now, tobacco: !!lineOf(it, cid).tobacco, pmLabel: pmLabel(unitMethod(u, i)), group: gid, tip: share + (i === 0 ? tipAll - share * units.length : 0) };
             state.orders.push(n); saveOrder(n); return n.code;
           });
         } else {
-          var o = { code: newCode(), clubId: state.clubId, userId: u.id, items: snap(items, state.clubId), status: "pagado", paidAt: Date.now(), tobacco: hasTobacco(items, state.clubId), pmLabel: pmLabel(pmCur(u)) };
+          var o = { code: newCode(), clubId: state.clubId, userId: u.id, items: snap(items, state.clubId), status: "pagado", paidAt: Date.now(), tobacco: hasTobacco(items, state.clubId), pmLabel: pmLabel(pmCur(u)), tip: tipAll };
           state.orders.push(o); saveOrder(o); state.currentCodes = [o.code];
         }
-        state.splitOnPay = false; state.unitPm = {}; state.cart = {}; state.paying = false; state.screen = "ticket";
+        state.splitOnPay = false; state.unitPm = {}; state.cart = {}; state.tip = { mode: "none" }; state.paying = false; state.screen = "ticket";
         renderAll();
       }, 900);
     }
+    else if (act === "tipSel") { state.tip = { mode: v, amt: v === "custom" ? ((state.tip && state.tip.amt) || "") : "" }; renderPhone(); }
     else if (act === "again") { state.screen = "menu"; state.pmView = "card"; renderPhone(); }
     else if (act === "scan") { $("codeInput").value = v; scanCode(v); $("scanResult").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
     else if (act === "cancelScan") { state.scan = null; renderBar(); }
@@ -1748,6 +1773,7 @@ a.arow{text-decoration:none}
     else if (act === "resetDemo") { var rm = $("resetMsg"); rm.textContent = "Reiniciando…"; resetDemo().then(function () { state.scan = null; state.currentCodes = []; state.screen = "menu"; rm.textContent = "Listo. Datos de ejemplo restaurados."; renderAll(); }); }
   });
   document.addEventListener("input", function (e) {
+    if (e.target.id === "tipAmt") { state.tip = { mode: "custom", amt: e.target.value }; var tt = totalOf(cartItems(), state.clubId), tp = tipOf(tt), pb = document.querySelector('[data-act="pay"]'); if (pb) pb.textContent = "Pagar " + money(tt + tp); return; }
     if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value !== need; }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("delModal")) delClose(); });
