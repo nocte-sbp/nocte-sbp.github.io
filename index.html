@@ -939,21 +939,19 @@ a.arow{text-decoration:none}
     return '<div class="pmcur"><span class="ic">' + pmIc(cur.kind) + '</span><div class="grow"><div class="small muted">Pagar con</div><div class="name">' + esc(pmLabel(cur)) + '</div></div><button type="button" class="btn sm ghost" data-act="pmPick">Cambiar</button></div>';
   }
   /* propina: la elige el cliente al pagar; va aparte de la venta y queda para el bartender que entrega */
-  var TIP_MIN = 0.15; /* propina mínima: 15% del pedido, para que sea poco frecuente */
-  function tipMin(total) { return Math.ceil(total * TIP_MIN / 100) * 100; }
-  function tipOf(total) {
+  var TIP_MIN = 1000, TIP_STEP = 500; /* propina en múltiplos de $500 y desde $1.000, para que sea poco frecuente */
+  function tipOf() {
     var t = state.tip || { mode: "none" };
-    if (t.mode === "15") return tipMin(total);
-    if (t.mode === "20") return Math.round(total * 0.2 / 100) * 100;
+    if (/^\d+$/.test(t.mode)) return +t.mode;
     if (t.mode === "custom") return Math.max(0, Math.floor(+t.amt || 0));
     return 0;
   }
-  function tipBad(total) { var t = state.tip || { mode: "none" }; return t.mode === "custom" && tipOf(total) < tipMin(total); }
-  function tipHtml(total) {
+  function tipBad() { var t = state.tip || { mode: "none" }, a = tipOf(); return t.mode === "custom" && (a < TIP_MIN || a % TIP_STEP !== 0); }
+  function tipHtml() {
     var t = state.tip || { mode: "none" }, m = function (k, l) { return '<button type="button" class="chip" data-act="tipSel" data-v="' + k + '" aria-pressed="' + (t.mode === k) + '">' + l + "</button>"; };
-    return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional. Quienes dejan propina (desde 15%) se atienden primero y el monto le llega directo al bartender.</p><div class="chips" role="group" aria-label="Propina">' +
-      m("none", "Sin propina") + m("15", "15% · " + money(tipMin(total))) + m("20", "20% · " + money(Math.round(total * 0.2 / 100) * 100)) + m("custom", "Otro monto") + "</div>" +
-      (t.mode === "custom" ? '<label class="small muted" style="display:block;margin-top:8px">Monto de la propina en pesos (mínimo ' + money(tipMin(total)) + ')<input id="tipAmt" type="number" inputmode="numeric" min="' + tipMin(total) + '" step="100" placeholder="Ej: ' + tipMin(total) + '" value="' + (t.amt || "") + '"></label><div id="tipErr" class="small" style="color:#ff8585;margin-top:6px"' + (tipBad(total) ? "" : " hidden") + ">La propina mínima es " + money(tipMin(total)) + " (15%).</div>" : "") + "</div>";
+    return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional. Quienes dejan propina se atienden primero y el monto le llega directo al bartender.</p><div class="chips" role="group" aria-label="Propina">' +
+      m("none", "Sin propina") + m("1000", "$1.000") + m("1500", "$1.500") + m("2000", "$2.000") + m("custom", "Otro monto") + "</div>" +
+      (t.mode === "custom" ? '<label class="small muted" style="display:block;margin-top:8px">Monto de la propina en pesos (desde ' + money(TIP_MIN) + ", de $500 en $500)" + '<input id="tipAmt" type="number" inputmode="numeric" min="' + TIP_MIN + '" step="' + TIP_STEP + '" placeholder="Ej: 3000" value="' + (t.amt || "") + '"></label><div id="tipErr" class="small" style="color:#ff8585;margin-top:6px"' + (tipBad() ? "" : " hidden") + ">La propina debe ser desde " + money(TIP_MIN) + " y en múltiplos de $500.</div>" : "") + "</div>";
   }
   /* pedido grande: desde el monto que fija el gerente/admin del club el QR es dorado y se atiende primero aunque no lleve propina */
   function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
@@ -1076,8 +1074,8 @@ a.arow{text-decoration:none}
       }).join("") + '</div>';
       if (unitsOf(items).length > 1) html += '<label class="sw"><input type="checkbox" id="splitChk"' + (state.splitOnPay ? " checked" : "") + '><span class="knob" aria-hidden="true"></span><span class="grow"><b>Un QR por bebida</b><span class="small muted">Cada bebida tendrá su propio código, para compartirlo, y podrás pagar bebidas distintas con distintos medios de pago.</span></span></label>';
       html += (state.splitOnPay && unitsOf(items).length > 1 && state.pmView === "card" && pmCur(u)) ? splitPayHtml(u, items) : pmHtml(u);
-      var blocked = state.paying || !items.length || !pmCur(u) || tipBad(total), tip = tipOf(total);
-      html += tipHtml(total);
+      var blocked = state.paying || !items.length || !pmCur(u) || tipBad(), tip = tipOf();
+      html += tipHtml();
       html += '<div class="sticky stack">' + (state.paying ? '<div class="center muted"><span class="spin"></span> Procesando pago…</div>' : "") +
         (tip ? '<div class="row between small"><span class="muted">Pedido ' + money(total) + " + propina " + money(tip) + "</span></div>" : "") +
         '<button class="btn glow" data-act="pay"' + (blocked ? " disabled" : "") + ">Pagar " + money(total + tip) + "</button>" +
@@ -1754,7 +1752,7 @@ a.arow{text-decoration:none}
       var items = cartItems(), u = me();
       state.paying = true; renderPhone();
       setTimeout(function () {
-        var units = unitsOf(items), tipAll = tipOf(totalOf(items, state.clubId));
+        var units = unitsOf(items), tipAll = tipOf();
         if (state.splitOnPay && units.length > 1) {
           var gid = newCode(), now = Date.now(), cid = state.clubId, share = Math.floor(tipAll / units.length);
           state.currentCodes = units.map(function (it, i) {
@@ -1789,7 +1787,7 @@ a.arow{text-decoration:none}
     else if (act === "resetDemo") { var rm = $("resetMsg"); rm.textContent = "Reiniciando…"; resetDemo().then(function () { state.scan = null; state.currentCodes = []; state.screen = "menu"; rm.textContent = "Listo. Datos de ejemplo restaurados."; renderAll(); }); }
   });
   document.addEventListener("input", function (e) {
-    if (e.target.id === "tipAmt") { state.tip = { mode: "custom", amt: e.target.value }; var tt = totalOf(cartItems(), state.clubId), tp = tipOf(tt), bad = tipBad(tt), pb = document.querySelector('[data-act="pay"]'), er = document.getElementById("tipErr"); if (er) er.hidden = !bad; if (pb) { pb.textContent = "Pagar " + money(tt + tp); pb.disabled = bad || state.paying || !pmCur(me()); } return; }
+    if (e.target.id === "tipAmt") { state.tip = { mode: "custom", amt: e.target.value }; var tt = totalOf(cartItems(), state.clubId), tp = tipOf(), bad = tipBad(), pb = document.querySelector('[data-act="pay"]'), er = document.getElementById("tipErr"); if (er) er.hidden = !bad; if (pb) { pb.textContent = "Pagar " + money(tt + tp); pb.disabled = bad || state.paying || !pmCur(me()); } return; }
     if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value !== need; }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("delModal")) delClose(); });
