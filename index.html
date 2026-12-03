@@ -1223,7 +1223,7 @@ a.arow{text-decoration:none}
     var cid = o.clubId || "c1", c = clubById(cid), u = state.users.filter(function (x) { return x.id === o.userId; })[0] || {};
     var units = 0, amount = 0, det = [];
     (o.items || []).forEach(function (i) { units += i.q; amount += i.p * i.q; det.push(i.q + "× " + i.n); });
-    sheetSend({ action: "sale", club: c ? c.name : cid, clubId: cid, row: [o.paidAt || null, o.code, u.name || "", u.email || "", det.join(", "), units, amount, o.pmLabel || "", o.status === "entregado" ? "Entregado" : "Pagado", o.redeemedBy || "", o.deliveredAt || null] });
+    sheetSend({ action: "sale", club: c ? c.name : cid, clubId: cid, row: [o.paidAt || null, o.code, u.name || "", u.email || "", det.join(", "), units, amount, o.pmLabel || "", o.status === "entregado" ? "Entregado" : "Pendiente", o.redeemedBy || "", o.deliveredAt || null] });
   }
   function sheetClub(c) { sheetSend({ action: "club", club: c.name, clubId: c.id }); }
   function saveOrder(o) { sheetOrder(o); if (live) queued("orders/" + o.code, function () { return db.doc("orders/" + o.code).set(plain(o)); }); }
@@ -1695,7 +1695,7 @@ a.arow{text-decoration:none}
       var list = state.orders.filter(function (o) { return !state.ordClub || clubIdOf(o) === state.ordClub; }).sort(function (a2, b2) { return b2.paidAt - a2.paidAt; });
       $("adminOrders").innerHTML = "<thead><tr><th>Club</th><th>Código</th><th>Cliente</th><th>Pedido</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>" + list.map(function (o) {
         var cu = userById(o.userId);
-        return "<tr><td>" + esc(cname(clubIdOf(o))) + '</td><td class="num">' + esc(o.code) + "</td><td>" + esc(cu ? cu.name : "—") + "</td><td>" + o.items.map(function (i) { return i.q + "× " + esc(lineOf(i, o.clubId).name); }).join(", ") + '</td><td class="num">' + money(totalOf(o.items, o.clubId)) + '</td><td><select class="oedit" data-code="' + esc(o.code) + '" aria-label="Estado"><option value="pagado"' + (o.status === "pagado" ? " selected" : "") + '>Pagado</option><option value="entregado"' + (o.status !== "pagado" ? " selected" : "") + ">Entregado</option></select></td><td>" + delBtn("order:" + o.code, "Eliminar") + "</td></tr>";
+        return "<tr><td>" + esc(cname(clubIdOf(o))) + '</td><td class="num">' + esc(o.code) + "</td><td>" + esc(cu ? cu.name : "—") + "</td><td>" + o.items.map(function (i) { return i.q + "× " + esc(lineOf(i, o.clubId).name); }).join(", ") + '</td><td class="num">' + money(totalOf(o.items, o.clubId)) + '</td><td><select class="oedit" data-code="' + esc(o.code) + '" aria-label="Estado"><option value="pagado"' + (o.status === "pagado" ? " selected" : "") + '>Pendiente</option><option value="entregado"' + (o.status !== "pagado" ? " selected" : "") + ">Entregado</option></select></td><td>" + delBtn("order:" + o.code, "Eliminar") + "</td></tr>";
       }).join("") + (list.length ? "" : '<tr><td colspan="7" class="muted">No hay pedidos en este club.</td></tr>') + "</tbody>";
     } else {
       var rolOpts = '<option value="">Todos los roles</option>' + ["cliente", "barra", "gerente", "admin"].map(function (r) { return '<option value="' + r + '"' + (r === state.usrRole ? " selected" : "") + ">" + ROLES[r] + "</option>"; }).join("");
