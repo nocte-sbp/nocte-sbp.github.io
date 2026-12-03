@@ -509,6 +509,8 @@ a.arow{text-decoration:none}
 .tipbox .chips{flex-wrap:wrap}
 .order.tipped{border-left:4px solid #ffc457}
 .pill.tippill{background:rgba(255,196,87,.2);color:#ffc457;border:1px solid rgba(255,196,87,.5);font-weight:700}
+.tipcustom .row{display:flex;align-items:center}
+.tipcustom input{flex:1;min-width:0;width:100%}
 .vipbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(255,196,87,.1);border:1px solid rgba(255,196,87,.35)}
 .order.bigo{border-left:4px solid #ffc457;background:linear-gradient(90deg,rgba(255,196,87,.14),transparent 60%)}
 .pill.bigpill{background:#ffc457;color:#2a1c00;font-weight:800}
@@ -948,15 +950,20 @@ a.arow{text-decoration:none}
   function tipOf() {
     var t = state.tip || { mode: "none" };
     if (/^\d+$/.test(t.mode)) return +t.mode;
-    if (t.mode === "custom") return Math.max(0, Math.floor(+t.amt || 0));
+    if (t.mode === "custom") return t.ok ? Math.max(0, Math.floor(+t.amt || 0)) : 0;
     return 0;
   }
-  function tipBad() { var t = state.tip || { mode: "none" }, a = tipOf(); return t.mode === "custom" && (a < TIP_MIN || a % TIP_STEP !== 0); }
+  function tipValid(n) { return n >= TIP_MIN && n % TIP_STEP === 0; }
+  function tipBad() { var t = state.tip || { mode: "none" }; return t.mode === "custom" && !t.ok; } /* monto propio sin aceptar todavía */
   function tipHtml() {
     var t = state.tip || { mode: "none" }, m = function (k, l) { return '<button type="button" class="chip" data-act="tipSel" data-v="' + k + '" aria-pressed="' + (t.mode === k) + '">' + l + "</button>"; };
+    var dn = t.draft ? +t.draft : 0, okd = tipValid(dn);
     return '<div class="pmbox tipbox"><b>¿Quieres dejar propina?</b><p class="small muted" style="margin:4px 0 8px">Es opcional. Quienes dejan propina se atienden primero y el monto le llega directo al bartender.</p><div class="chips" role="group" aria-label="Propina">' +
-      m("none", "Sin propina") + m("1000", "$1.000") + m("1500", "$1.500") + m("2000", "$2.000") + m("custom", "Otro monto") + "</div>" +
-      (t.mode === "custom" ? '<label class="small muted" style="display:block;margin-top:8px">Monto de la propina en pesos (desde ' + money(TIP_MIN) + ", de $500 en $500)" + '<input id="tipAmt" type="number" inputmode="numeric" min="' + TIP_MIN + '" step="' + TIP_STEP + '" placeholder="Ej: 3000" value="' + (t.amt || "") + '"></label><div id="tipErr" class="small" style="color:#ff8585;margin-top:6px"' + (tipBad() ? "" : " hidden") + ">La propina debe ser desde " + money(TIP_MIN) + " y en múltiplos de $500.</div>" : "") + "</div>";
+      m("none", "Sin propina") + m("1000", "$1.000") + m("1500", "$1.500") + m("2000", "$2.000") + m("custom", t.ok ? "Otro: " + money(t.amt) : "Otro monto") + "</div>" +
+      (t.mode === "custom" ? '<div class="tipcustom"><label class="small muted" for="tipAmt" style="display:block;margin-top:8px">Monto de la propina (desde ' + money(TIP_MIN) + ", de $500 en $500)</label>" +
+        '<div class="row" style="gap:8px;margin-top:6px"><input id="tipAmt" class="grow" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: $3.000" value="' + (t.draft ? money(dn) : "") + '"><button type="button" class="btn sm" id="tipOk" data-act="tipOk"' + (okd && !t.ok ? "" : " disabled") + ">" + (t.ok ? "Aceptada ✓" : "Aceptar") + '</button></div>' +
+        '<div id="tipErr" class="small" style="color:#ff8585;margin-top:6px"' + (t.draft && !okd ? "" : " hidden") + ">La propina debe ser desde " + money(TIP_MIN) + " y en múltiplos de $500.</div>" +
+        (!t.ok ? '<div class="small muted" style="margin-top:6px">Aprieta Aceptar para agregar la propina y poder pagar.</div>' : "") + "</div>" : "") + "</div>";
   }
   /* pedido grande: desde el monto que fija el gerente/admin del club el QR es dorado y se atiende primero aunque no lleve propina */
   function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
@@ -1772,7 +1779,8 @@ a.arow{text-decoration:none}
         renderAll();
       }, 900);
     }
-    else if (act === "tipSel") { state.tip = { mode: v, amt: v === "custom" ? ((state.tip && state.tip.amt) || "") : "" }; renderPhone(); }
+    else if (act === "tipSel") { var pt = state.tip || {}; state.tip = v === "custom" ? { mode: "custom", draft: pt.draft || "", amt: pt.amt || 0, ok: !!pt.ok } : { mode: v }; renderPhone(); }
+    else if (act === "tipOk") { var td = state.tip && +state.tip.draft; if (tipValid(td)) { state.tip.amt = td; state.tip.ok = true; renderPhone(); } }
     else if (act === "again") { state.screen = "menu"; state.pmView = "card"; renderPhone(); }
     else if (act === "scan") { $("codeInput").value = v; scanCode(v); $("scanResult").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
     else if (act === "cancelScan") { state.scan = null; renderBar(); }
@@ -1792,7 +1800,14 @@ a.arow{text-decoration:none}
     else if (act === "resetDemo") { var rm = $("resetMsg"); rm.textContent = "Reiniciando…"; resetDemo().then(function () { state.scan = null; state.currentCodes = []; state.screen = "menu"; rm.textContent = "Listo. Datos de ejemplo restaurados."; renderAll(); }); }
   });
   document.addEventListener("input", function (e) {
-    if (e.target.id === "tipAmt") { state.tip = { mode: "custom", amt: e.target.value }; var tt = totalOf(cartItems(), state.clubId), tp = tipOf(), bad = tipBad(), pb = document.querySelector('[data-act="pay"]'), er = document.getElementById("tipErr"); if (er) er.hidden = !bad; if (pb) { pb.textContent = "Pagar " + money(tt + tp); pb.disabled = bad || state.paying || !pmCur(me()); } return; }
+    if (e.target.id === "tipAmt") {
+      var dg = e.target.value.replace(/\D/g, "").slice(0, 7), dv = dg ? +dg : 0;
+      state.tip = { mode: "custom", draft: dg, amt: 0, ok: false }; e.target.value = dg ? money(dv) : "";
+      var okd2 = tipValid(dv), er = document.getElementById("tipErr"), bo = document.getElementById("tipOk"), pb = document.querySelector('[data-act="pay"]');
+      if (er) er.hidden = !(dg && !okd2); if (bo) { bo.disabled = !okd2; bo.textContent = "Aceptar"; } if (pb) { pb.disabled = true; pb.textContent = "Pagar " + money(totalOf(cartItems(), state.clubId)); }
+      var sm = document.querySelector(".sticky .row.between.small"); if (sm) sm.remove();
+      return;
+    }
     if (e.target.id === "delName") { var need = document.getElementById("delModal").getAttribute("data-need"); document.getElementById("delOk").disabled = e.target.value !== need; }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("delModal")) delClose(); });
