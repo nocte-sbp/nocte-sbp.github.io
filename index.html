@@ -722,9 +722,9 @@ a.arow{text-decoration:none}
     function priced(p) { return DEFAULT_MENU.filter(function (m) { return p[m.id] != null; }).map(function (m) { return Object.assign({}, m, { price: p[m.id] }); }); }
     var c2 = priced(CLUB_PRICES.c2); c2.splice(4, 0, { id: "botella-pisco", cat: "Tragos", name: "Botella de pisco", desc: "Con 4 bebidas", price: 45000 });
     return [
-      { id: "c1", name: "Club Demo", addr: "Av. del Mar", menu: baseMenu(), vipMin: 25000 },
-      { id: "c2", name: "Neón", addr: "Barrio Bellavista", menu: c2, vipMin: 40000 },
-      { id: "c3", name: "Eclipse", addr: "Providencia", menu: priced(CLUB_PRICES.c3), vipMin: 25000 }
+      { id: "c1", name: "Club Demo", addr: "Av. del Mar", menu: baseMenu(), vipMin: 25000, open: "22:00", close: "06:00" },
+      { id: "c2", name: "Neón", addr: "Barrio Bellavista", menu: c2, vipMin: 40000, open: "22:00", close: "06:00" },
+      { id: "c3", name: "Eclipse", addr: "Providencia", menu: priced(CLUB_PRICES.c3), vipMin: 25000, open: "22:00", close: "06:00" }
     ];
   }
 
@@ -1174,7 +1174,7 @@ a.arow{text-decoration:none}
     var html = "";
     if (state.screen === "clubs" || !clubById(state.clubId)) {
       html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿En qué club estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
-        return '<button type="button" class="item clubbtn" data-act="club" data-v="' + esc(c.id) + '"><span class="ic">' + catIc("Tragos") + '</span><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div><span class=\"small\" style=\"color:var(--accent)\">" + (c.id === state.clubId ? "Actual" : "Elegir") + "</span></button>";
+        return '<button type="button" class="item clubbtn" data-act="club" data-v="' + esc(c.id) + '"><span class="ic">' + catIc("Tragos") + '</span><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Barra " + esc(hoursLabel(c.id)) + "</div></div><span class=\"small\" style=\"color:var(--accent)\">" + (c.id === state.clubId ? "Actual" : "Elegir") + "</span></button>";
       }).join("") + "</div>";
       $("phoneBody").innerHTML = html; return;
     }
@@ -1520,7 +1520,11 @@ a.arow{text-decoration:none}
 
   /* ---------- Gerente ---------- */
   function tile(l, v) { return '<div class="tile"><span class="small muted">' + l + '</span><b class="num">' + v + "</b></div>"; }
-  function nightKey(ts) { var d = new Date(ts - 6 * 3600000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  /* horario de atención de la barra: lo define el gerente o el admin de cada club (por defecto 22:00 a 06:00) */
+  function hrMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function clubHours(cid) { var c = clubById(cid) || {}, o = hrMin(c.open), x = hrMin(c.close); return { open: o == null ? "22:00" : c.open, close: x == null ? "06:00" : c.close }; }
+  function nightKey(ts, cid) { var h = clubHours(cid), o = hrMin(h.open), x = hrMin(h.close), d = new Date(ts - (x <= o ? x : 0) * 60000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function hoursLabel(cid) { var h = clubHours(cid); return h.open + " a " + h.close; }
   function nightStats(os) {
     var v = os.reduce(function (s2, o) { return s2 + totalOf(o.items, o.clubId); }, 0), dn = os.filter(function (o) { return o.status !== "pagado" && o.deliveredAt; });
     return { n: os.length, v: v, t: os.length ? Math.round(v / os.length) : null, u: os.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0), e: os.filter(function (o) { return o.status !== "pagado"; }).length,
@@ -1535,9 +1539,9 @@ a.arow{text-decoration:none}
     $("gTabs").hidden = !!state.barMenu;
     renderBarMenu(u);
     var gc = actClub(u), gcl = clubById(gc), allOrders = state.orders.filter(function (o) { return clubIdOf(o) === gc; });
-    var curKey = nightKey(Date.now()), myOrders = allOrders.filter(function (o) { return nightKey(o.paidAt) === curKey; });
+    var curKey = nightKey(Date.now(), gc), myOrders = allOrders.filter(function (o) { return nightKey(o.paidAt, gc) === curKey; });
     var pd = new Date(curKey), prevKey = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 7).getTime();
-    var prevOrders = allOrders.filter(function (o) { return nightKey(o.paidAt) === prevKey; });
+    var prevOrders = allOrders.filter(function (o) { return nightKey(o.paidAt, gc) === prevKey; });
     $("gTitle").textContent = "Gerente · " + (gcl ? gcl.name : "");
     if (state.gtab === "carta") renderCartas();
 
@@ -1578,18 +1582,18 @@ a.arow{text-decoration:none}
       return '<div class="card gsec"><h2 class="sect"><span class="sn">' + num + "</span>" + title + '</h2><p class="small muted" style="margin:4px 0 12px">' + note + '</p><div class="scroll-x"><table class="table"><thead><tr><th>Medida</th><th>' + l1 + "</th><th>" + l2 + "</th><th>Cambio</th></tr></thead><tbody>" +
         rows.map(function (x) { return "<tr><td>" + x[0] + '</td><td class="num"><b>' + x[1] + '</b></td><td class="num">' + x[2] + "</td><td>" + vr(x[3], x[4]) + "</td></tr>"; }).join("") + "</tbody></table></div>" + extra + "</div>";
     };
-    var cmp = cmpCard(2, "Esta noche frente a la misma noche de la semana pasada", "Una noche abre a las 22:00 y cierra a las 6:00 del día siguiente. Se compara con el mismo día de la semana anterior (" + esc(fmtD(prevKey)) + ")." + (prevOrders.length ? "" : " Ese día no hubo pedidos en este club."), "Esta noche", "Semana pasada", cs, ps, null, myOrders, prevOrders);
+    var cmp = cmpCard(2, "Esta noche frente a la misma noche de la semana pasada", "Una noche va de " + esc(clubHours(gc).open) + " a " + esc(clubHours(gc).close) + " (horario de la barra de este club). Se compara con el mismo día de la semana anterior (" + esc(fmtD(prevKey)) + ")." + (prevOrders.length ? "" : " Ese día no hubo pedidos en este club."), "Esta noche", "Semana pasada", cs, ps, null, myOrders, prevOrders);
     var wd = new Date(curKey), wOff = (wd.getDay() + 6) % 7, wk0 = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff).getTime(), wk1 = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff + 7).getTime(), wkP = new Date(wd.getFullYear(), wd.getMonth(), wd.getDate() - wOff - 7).getTime();
-    var wkCur = allOrders.filter(function (o) { var k = nightKey(o.paidAt); return k >= wk0 && k < wk1; }), wkPrev = allOrders.filter(function (o) { var k = nightKey(o.paidAt); return k >= wkP && k < wk0; });
-    var cntN = function (os) { var m = {}; os.forEach(function (o) { m[nightKey(o.paidAt)] = 1; }); return Object.keys(m).length; };
+    var wkCur = allOrders.filter(function (o) { var k = nightKey(o.paidAt, gc); return k >= wk0 && k < wk1; }), wkPrev = allOrders.filter(function (o) { var k = nightKey(o.paidAt, gc); return k >= wkP && k < wk0; });
+    var cntN = function (os) { var m = {}; os.forEach(function (o) { m[nightKey(o.paidAt, gc)] = 1; }); return Object.keys(m).length; };
     var fmtS = function (k) { return new Date(k).toLocaleDateString("es-CL", { day: "numeric", month: "long" }); };
     var cmpW = cmpCard(3, "Esta semana completa frente a la semana pasada", "La semana va de lunes a domingo. La actual (" + esc(fmtS(wk0)) + " en adelante) cuenta las noches transcurridas hasta ahora; la anterior (desde el " + esc(fmtS(wkP)) + ") está completa.", "Semana actual", "Semana anterior", nightStats(wkCur), nightStats(wkPrev), [cntN(wkCur), cntN(wkPrev)], wkCur, wkPrev);
-    var tonight = '<div class="gsec"><h2 class="sect"><span class="sn">1</span>Noche actual</h2><p class="small muted" style="margin:4px 0 12px">Solo pedidos de esta noche, desde las 22:00 hasta las 6:00.</p></div><div class="tiles">' + tile("Pedidos", n) + tile("Ventas", money(ventas)) + tile("Unidades entregadas", unitsDel + " de " + unitsAll) + tile("Clientes distintos", clientes) + tile("Ticket promedio", n ? money(Math.round(ventas / n)) : "—") + tile("Tiempo medio de entrega", avgMin == null ? "—" : (avgMin < 1 ? "menos de 1 min" : Math.round(avgMin) + " min")) + tile("Unidades por entregar", unitsAll - unitsDel) + tile("Unidades vendidas", myOrders.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0)) + "</div>" +
+    var tonight = '<div class="gsec"><h2 class="sect"><span class="sn">1</span>Noche actual</h2><p class="small muted" style="margin:4px 0 12px">Solo pedidos de esta noche, de ' + esc(clubHours(gc).open) + ' a ' + esc(clubHours(gc).close) + '.</p></div><div class="tiles">' + tile("Pedidos", n) + tile("Ventas", money(ventas)) + tile("Unidades entregadas", unitsDel + " de " + unitsAll) + tile("Clientes distintos", clientes) + tile("Ticket promedio", n ? money(Math.round(ventas / n)) : "—") + tile("Tiempo medio de entrega", avgMin == null ? "—" : (avgMin < 1 ? "menos de 1 min" : Math.round(avgMin) + " min")) + tile("Unidades por entregar", unitsAll - unitsDel) + tile("Unidades vendidas", myOrders.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0)) + "</div>" +
       '<div class="statgrid"><div class="card"><h2>Productos más vendidos</h2>' + (top.length ? top.map(function (k) { return bar(k, byP[k].q, maxQ, byP[k].q + " u · " + money(byP[k].v)); }).join("") : '<p class="muted small">Aún no hay ventas.</p>') + '</div>' +
       '<div class="card"><h2>Ventas por categoría</h2>' + (Object.keys(byC).length ? Object.keys(byC).sort(function (x, y) { return byC[y] - byC[x]; }).map(function (k) { return bar(k, byC[k], catMax, money(byC[k])); }).join("") : '<p class="muted small">Aún no hay ventas.</p>') + '</div>' +
       '<div class="card"><h2>Pedidos por hora</h2>' + (hrs.length ? hrs.map(function (hh) { return bar(("0" + hh).slice(-2) + ":00", byH[hh], maxH, byH[hh]); }).join("") : '<p class="muted small">Aún no hay pedidos.</p>') + "</div></div>";
     var dlv = function (os, id) { var r = os.filter(function (o) { return o.status !== "pagado" && o.redeemedById === id; }); return { n: r.length, u: r.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0) }; };
-    var mk = new Date(curKey), moOrders = allOrders.filter(function (o) { var d = new Date(nightKey(o.paidAt)); return d.getFullYear() === mk.getFullYear() && d.getMonth() === mk.getMonth(); });
+    var mk = new Date(curKey), moOrders = allOrders.filter(function (o) { var d = new Date(nightKey(o.paidAt, gc)); return d.getFullYear() === mk.getFullYear() && d.getMonth() === mk.getMonth(); });
     var bars = state.users.filter(function (x) { return x.role === "barra" && clubsOf(x).indexOf(gc) >= 0; });
     var tn = bars.map(function (x) { return { x: x, a: dlv(myOrders, x.id), b: dlv(wkCur, x.id), m: dlv(moOrders, x.id), t: dlv(allOrders, x.id) }; }).sort(function (p, q) { return q.a.u - p.a.u || q.b.u - p.b.u || p.x.name.localeCompare(q.x.name); });
     var dTot = function (k) { return tn.reduce(function (s2, r) { return s2 + r[k].u; }, 0); };
@@ -1625,7 +1629,8 @@ a.arow{text-decoration:none}
       return '<button type="button" class="chip" data-act="cartaCat" data-v="' + k + '" aria-pressed="' + (fc === k) + '">' + (k === "Todos" ? "" : catIc(k, 16)) + (k === "Cigarros" ? "Cigarros y vapers" : k) + " · " + n + "</button>";
     }).join("") + "</div>";
     var vip = '<div class="vipbox" data-club="' + esc(c.id) + '"><label><b>Monto desde el cual el QR es dorado</b><span class="small muted" style="display:block;margin:2px 0 6px">Los pedidos de este monto o más salen con QR dorado y se atienden primero en la barra, aunque no lleven propina. Déjalo en 0 para no usarlo.</span><input data-vip type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej: 50000" value="' + (+c.vipMin > 0 ? +c.vipMin : "") + '" aria-label="Monto desde el cual el QR es dorado"></label></div>';
-    return vip + chips + '<div class="stack">' + all.filter(function (m) { return fc === "Todos" || m.cat === fc; }).map(function (m) {
+    var hh = clubHours(c.id), hrs = '<div class="vipbox hrbox" data-club="' + esc(c.id) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario.</span><div class="row" style="gap:10px;flex-wrap:wrap"><label class="small muted">Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra" style="display:block;margin-top:4px"></label><label class="small muted">Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra" style="display:block;margin-top:4px"></label></div></div>';
+    return hrs + vip + chips + '<div class="stack">' + all.filter(function (m) { return fc === "Todos" || m.cat === fc; }).map(function (m) {
       return '<div class="citem" data-club="' + esc(c.id) + '" data-item="' + esc(m.id) + '"><input data-f="name" aria-label="Nombre" value="' + esc(m.name) + '"><input data-f="price" type="number" min="0" step="100" aria-label="Precio" value="' + m.price + '">' + dd(m.cat) + '<button type="button" class="btn sm ghost danger" data-act="itemDel" data-v="' + esc(m.id) + '" data-club="' + esc(c.id) + '">Quitar</button></div>';
     }).join("") + '</div><form class="citem add" id="itemForm" data-club="' + esc(c.id) + '" autocomplete="off"><input id="ni-name" aria-label="Nombre del producto nuevo" placeholder="Producto nuevo" required><input id="ni-price" type="number" min="0" step="100" aria-label="Precio" placeholder="Precio" required>' + dd(fc === "Todos" ? "Tragos" : fc, "ni-cat") + '<button class="btn sm" type="submit">Agregar</button></form>';
   }
@@ -1943,6 +1948,11 @@ a.arow{text-decoration:none}
         if (ef === "email" && state.users.some(function (x) { return x.id !== eu.id && x.email.toLowerCase() === ev.toLowerCase(); })) { tg.value = eu.email; return; }
         eu[ef] = ev; if (ef === "clubId") eu.clubIds = [ev]; saveUser(eu);
       } else if (eu) tg.value = eu[ef] || "";
+      return;
+    }
+    if (tg.getAttribute && tg.hasAttribute("data-hr")) {
+      var hc = clubById(tg.closest("[data-club]").getAttribute("data-club")), hk = tg.getAttribute("data-hr");
+      if (hc) { if (hrMin(tg.value) != null) { hc[hk] = tg.value; saveClub(hc); } renderAll(); }
       return;
     }
     if (tg.getAttribute && tg.hasAttribute("data-vip")) {
