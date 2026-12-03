@@ -513,6 +513,11 @@ a.arow{text-decoration:none}
 .order.bigo{border-left:4px solid #ffc457;background:linear-gradient(90deg,rgba(255,196,87,.14),transparent 60%)}
 .pill.bigpill{background:#ffc457;color:#2a1c00;font-weight:800}
 .tipline.bigline{background:#ffc457;color:#2a1c00;font-weight:800}
+.tkt.gold{border:2px solid #ffc400;box-shadow:0 0 0 3px rgba(255,196,0,.25),0 0 46px rgba(255,196,0,.55),0 20px 40px rgba(0,0,0,.4)}
+.goldbanner{background:linear-gradient(90deg,#ffb300,#ffe066,#ffb300);color:#2a1c00;text-align:center;font-weight:900;letter-spacing:.14em;font-size:15px;padding:9px 10px;border-radius:22px 22px 0 0}
+.tkt.gold .qr-box{border:8px solid #ffc400;padding:8px;width:224px;height:224px;animation:goldpulse 1.6s ease-in-out infinite}
+@keyframes goldpulse{0%,100%{box-shadow:0 0 14px 2px rgba(255,196,0,.55)}50%{box-shadow:0 0 38px 12px rgba(255,214,64,.95)}}
+@media (prefers-reduced-motion: reduce){.tkt.gold .qr-box{animation:none;box-shadow:0 0 30px 8px rgba(255,214,64,.85)}}
 </style>
 </head>
 <body>
@@ -956,7 +961,7 @@ a.arow{text-decoration:none}
   /* pedido grande: desde el monto que fija el gerente/admin del club el QR es dorado y se atiende primero aunque no lleve propina */
   function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
   function isBig(o) { var m = vipMinOf(clubIdOf(o)); return m > 0 && totalOf(o.items, clubIdOf(o)) >= m; }
-  function qrColor(o) { return (isBig(o) || o.tip > 0) ? "#a06a00" : "#111"; }
+  function qrColor(o) { return (isBig(o) || o.tip > 0) ? "#8a5a00" : "#111"; }
   function tipsAcc(u) { return state.orders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === u.id && o.tip > 0; }).reduce(function (a, o) { return a + o.tip; }, 0); }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
   function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
@@ -1086,7 +1091,7 @@ a.arow{text-decoration:none}
       if (multi) html += '<div><h3 class="ph">Tus ' + os.length + " QR</h3><p class=\"small muted\" style=\"margin:4px 0 0\">Uno por bebida. Cada código sirve una sola vez, puedes compartirlos.</p></div>";
       os.forEach(function (o) {
         var used = o.status !== "pagado";
-        html += '<div class="tkt"><div class="tkt-top"><span class="pill ' + o.status + '">' + statusLabel(o.status) + '</span><div class="qr-box' + (used ? " used" : "") + '">' + qrSvg(o.code, qrColor(o)) + '</div><div class="code">' + esc(o.code) + '</div></div>' +
+        html += '<div class="tkt' + (!used && (isBig(o) || o.tip > 0) ? " gold" : "") + '">' + (!used && (isBig(o) || o.tip > 0) ? '<div class="goldbanner">★ PRIORIDAD ★</div>' : "") + '<div class="tkt-top"><span class="pill ' + o.status + '">' + statusLabel(o.status) + '</span><div class="qr-box' + (used ? " used" : "") + '">' + qrSvg(o.code, qrColor(o)) + '</div><div class="code">' + esc(o.code) + '</div></div>' +
           '<div class="tkt-cut" aria-hidden="true"></div><div class="tkt-bot"><div class="row between"><span class="small muted">' + (multi ? "Valor" : "Total pagado") + '</span><b class="num">' + money(totalOf(o.items, o.clubId)) + "</b></div>" + (o.tip ? '<div class="row between"><span class="small muted">Propina</span><b class="num">' + money(o.tip) + "</b></div>" : "") + (o.pmLabel ? '<div class="small muted">Pagado con ' + esc(o.pmLabel) + "</div>" : "") + linesHtml(o.items, o.clubId) + "</div></div>";
       });
       var pend = os.filter(function (o) { return o.status === "pagado"; });
