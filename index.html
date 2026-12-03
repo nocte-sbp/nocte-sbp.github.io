@@ -520,6 +520,14 @@ a.arow{text-decoration:none}
 .tkt.gold .qr-box{border:8px solid #ffc400;padding:8px;width:224px;height:224px;box-shadow:0 0 30px 8px rgba(255,214,64,.85)}
 @keyframes goldpulse{0%,100%{box-shadow:0 0 14px 2px rgba(255,196,0,.55)}50%{box-shadow:0 0 38px 12px rgba(255,214,64,.95)}}
 @media (prefers-reduced-motion: reduce){.tkt.gold .qr-box{animation:none;box-shadow:0 0 30px 8px rgba(255,214,64,.85)}}
+.toptips{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.toptips li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.toptips li:first-child{background:linear-gradient(135deg,rgba(255,196,87,.18),rgba(255,90,146,.1));border-color:rgba(255,196,87,.45)}
+.toptips .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.1)}
+.toptips li:first-child .rk{background:#ffc400;color:#2a1a00}
+.toptips .nm{flex:1;min-width:0;font-weight:700}
+.toptips .nm small{display:block;font-weight:400;opacity:.65;font-size:12px}
+.toptips b{color:#ffc457;font-size:16px}
 </style>
 </head>
 <body>
@@ -576,6 +584,7 @@ a.arow{text-decoration:none}
           <h2>Pedidos de la noche</h2>
           <div id="orderList"></div>
         </div>
+        <div class="card" id="topTips" hidden></div>
       </div>
         </div>
       </div>
@@ -748,28 +757,39 @@ a.arow{text-decoration:none}
   }
   function telValid(t) { return /^\+56 9 [0-9]{4} [0-9]{4}$/.test(t); }
   var TEL_MSG = "Escribe el teléfono con este formato exacto: +56 9 1234 5678.";
+  /* Versión de prueba: con DEMO_QUICK en true hay accesos rápidos, clientes y pedidos de ejemplo. Poner en false antes del lanzamiento real. */
+  var DEMO_QUICK = true;
   function seedUsers() {
     return [
       { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", methods: [], pm: null },
       { id: "u3", name: "Barra Nocte", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
       { id: "u4", name: "Gerente Nocte", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
       { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
-    ];
+    ].concat(!DEMO_QUICK ? [] : [
+      { id: "u21", name: "Camila Rojas", email: "nocte.demo+camila@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
+      { id: "u22", name: "Diego Soto", email: "nocte.demo+diego@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
+      { id: "u23", name: "Valentina Muñoz", email: "nocte.demo+valentina@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
+      { id: "u24", name: "Felipe Araya", email: "nocte.demo+felipe@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
+      { id: "u25", name: "Javiera Pizarro", email: "nocte.demo+javiera@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null }
+    ]);
   }
   function seedOrders() {
+    if (!DEMO_QUICK) return [];
     var clubs = seedClubs(), now = Date.now(), n = 0, out = [], used = {};
     var codes = ["K7M2-9QXD","R4TV-8HNB","W3ZC-5PLF","D9XJ-2MGA","H6QN-7YKE","B2FS-4RWT","M8PA-3CVU","T5GE-6NJX","Y4LD-9ZBH","F7UK-2QSM","C3WR-8AEP","N9HV-5TXD","S2JB-7LGK","P6MQ-4DYC","X8TA-3FNZ","G5CE-9WUR","V4KH-6BSJ","Z7NL-2PQA","E3DY-8MXT","J9RF-5GKV","A6UW-4HCN"];
     var card = "Débito Banco de Chile \u00b7\u00b7\u00b7\u00b7 4821", cred = "Crédito BCI \u00b7\u00b7\u00b7\u00b7 1190", acc = "Cuenta BancoEstado \u00b7\u00b7\u00b7\u00b7 5502";
-    function mk(cid, list, status, minAgo, tip, pm) {
+    var ch = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    function genCode(i) { return "D" + ch[i % 31] + ch[(i * 7) % 31] + ch[(i * 13) % 31] + "-Z" + ch[(i * 5) % 31] + ch[(i * 11) % 31] + ch[(i * 3 + 1) % 31]; }
+    function mk(cid, list, status, minAgo, tip, pm, uid) {
       var c = clubs.filter(function (x) { return x.id === cid; })[0], tobacco = false;
       var items = list.map(function (l) {
         var m = c.menu.filter(function (x) { return x.id === l[0]; })[0], r = { id: m.id, q: l[1], n: m.name, p: m.price, c: m.cat };
         if (m.tobacco) { r.t = true; tobacco = true; } return r;
       });
-      var o = { code: codes[n++], clubId: cid, userId: "u1", items: items, status: status, paidAt: now - minAgo * 60000, tobacco: tobacco, pmLabel: pm };
+      var o = { code: codes[n] || genCode(n), clubId: cid, userId: uid || "u1", items: items, status: status, paidAt: now - minAgo * 60000, tobacco: tobacco, pmLabel: pm };
       if (tip) o.tip = tip;
       if (status !== "pagado") { var t = now - (minAgo - 4) * 60000; o.redeemedAt = t; o.deliveredAt = t; o.redeemedBy = "Barra Nocte"; o.redeemedById = "u3"; }
-      out.push(o);
+      n++; out.push(o);
     }
     mk("c1", [["piscola", 2]], "pagado", 3, 0, card);
     mk("c1", [["pisco-sour", 1], ["mojito", 1]], "pagado", 6, 1500, cred);
@@ -792,6 +812,24 @@ a.arow{text-decoration:none}
     mk("c3", [["bebida", 2]], "entregado", 40, 0, acc);
     mk("c3", [["gin-tonic", 2]], "entregado", 60, 1000, cred);
     mk("c3", [["gin-tonic", 5]], "entregado", 85, 0, card);
+    mk("c1", [["gin-tonic", 2]], "entregado", 1400, 5000, card, "u21");
+    mk("c1", [["mojito", 2]], "entregado", 2900, 3000, cred, "u21");
+    mk("c1", [["pisco-sour", 2]], "entregado", 1500, 4000, acc, "u22");
+    mk("c1", [["piscola", 3]], "entregado", 3000, 2000, card, "u23");
+    mk("c1", [["lager", 2]], "entregado", 4500, 1500, cred, "u24");
+    mk("c1", [["gin-tonic", 1]], "entregado", 6000, 1000, acc, "u25");
+    mk("c2", [["gin-tonic", 2]], "entregado", 1450, 6000, card, "u22");
+    mk("c2", [["mojito", 2]], "entregado", 2900, 2500, cred, "u21");
+    mk("c2", [["piscola", 2]], "entregado", 1600, 3500, acc, "u25");
+    mk("c2", [["ipa", 2]], "entregado", 3000, 2000, card, "u24");
+    mk("c2", [["lager", 2]], "entregado", 4400, 1500, cred, "u23");
+    mk("c2", [["piscola", 1]], "entregado", 5800, 1000, acc, "u22");
+    mk("c3", [["gin-tonic", 2]], "entregado", 1500, 5000, card, "u23");
+    mk("c3", [["pisco-sour", 2]], "entregado", 2900, 3500, cred, "u24");
+    mk("c3", [["lager", 2]], "entregado", 3100, 2500, acc, "u21");
+    mk("c3", [["mojito", 2]], "entregado", 4500, 2000, card, "u25");
+    mk("c3", [["bebida", 2]], "entregado", 6000, 1500, cred, "u22");
+    mk("c3", [["piscola", 1]], "entregado", 7200, 1000, acc, "u21");
     return out;
   }
   var state = {
@@ -867,7 +905,6 @@ a.arow{text-decoration:none}
     admin: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
   /* Accesos rápidos de prueba: poner DEMO_QUICK en false antes del lanzamiento real */
-  var DEMO_QUICK = true;
   function quickHtml() {
     if (!DEMO_QUICK) return "";
     var ids = [["u1", "Cliente"], ["u3", "Barra"], ["u4", "Gerente"], ["u7", "Admin"]];
@@ -1006,6 +1043,11 @@ a.arow{text-decoration:none}
   function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
   function isBig(o) { var m = vipMinOf(clubIdOf(o)); return m > 0 && totalOf(o.items, clubIdOf(o)) >= m; }
   function qrColor(o) { return (isBig(o) || o.tip > 0) ? "#8a5a00" : "#111"; }
+  function topTippers(clubId) {
+    var m = {};
+    state.orders.forEach(function (o) { if (clubIdOf(o) === clubId && o.tip > 0) { var r = m[o.userId] || (m[o.userId] = { id: o.userId, sum: 0, n: 0 }); r.sum += o.tip; r.n++; } });
+    return Object.keys(m).map(function (k) { var u = userById(k); m[k].name = u ? u.name : "Cliente"; return m[k]; }).sort(function (x, y) { return y.sum - x.sum || y.n - x.n; }).slice(0, 5);
+  }
   function tipsAcc(u) { return state.orders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === u.id && o.tip > 0; }).reduce(function (a, o) { return a + o.tip; }, 0); }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
   function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
@@ -1425,6 +1467,7 @@ a.arow{text-decoration:none}
     }
     res.innerHTML = h;
     var ta = $("tipAcc"); if (ta) { var tsum = tipsAcc(u); ta.hidden = !tsum; ta.innerHTML = tsum ? 'Propinas acumuladas <b>' + money(tsum) + "</b>" : ""; }
+    var tt = $("topTips"); if (tt) { var top = topTippers(ac); tt.hidden = !top.length; tt.innerHTML = top.length ? "<h2>Top 5 clientes con más propinas</h2><p class=\"small muted\" style=\"margin:-4px 0 10px\">Histórico de este club.</p><ol class=\"toptips\">" + top.map(function (t, i) { return '<li><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(t.name) + "<small>" + t.n + (t.n === 1 ? " pedido con propina" : " pedidos con propina") + "</small></span><b>" + money(t.sum) + "</b></li>"; }).join("") + "</ol>" : ""; }
     var list = state.orders.filter(function (o) { return clubIdOf(o) === ac; }).sort(function (a, b) {
       var pa = a.status === "pagado", pb = b.status === "pagado";
       if (pa !== pb) return pa ? -1 : 1;
