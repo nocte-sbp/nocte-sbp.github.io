@@ -958,7 +958,7 @@ a.arow{text-decoration:none}
   /* pedido grande: desde el monto que fija el gerente/admin del club el QR es dorado y se atiende primero aunque no lleve propina */
   function vipMinOf(clubId) { var c = clubById(clubId); return c && +c.vipMin > 0 ? +c.vipMin : 0; }
   function isBig(o) { var m = vipMinOf(clubIdOf(o)); return m > 0 && totalOf(o.items, clubIdOf(o)) >= m; }
-  function qrColor(o) { return isBig(o) ? "#a06a00" : (o.tip > 0 ? "#0a6b35" : "#111"); }
+  function qrColor(o) { return (isBig(o) || o.tip > 0) ? "#a06a00" : "#111"; }
   function tipsAcc(u) { return state.orders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === u.id && o.tip > 0; }).reduce(function (a, o) { return a + o.tip; }, 0); }
   function unitsOf(items) { var u = []; items.forEach(function (i) { for (var k = 0; k < i.q; k++) u.push(Object.assign({}, i, { q: 1 })); }); return u; }
   function unitMethod(u, i) { var id = state.unitPm[i], m = (u.methods || []).filter(function (x) { return x.id === id; })[0]; return m || pmCur(u); }
