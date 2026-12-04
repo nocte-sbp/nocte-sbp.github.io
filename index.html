@@ -685,9 +685,13 @@ a.arow{text-decoration:none}
         </div>
         <div class="card">
           <h2>Agregar bartender al equipo</h2>
-          <p class="small muted" style="margin:4px 0 12px">Escribe solo el RUT del bartender, con puntos y guion: <b>12.345.678-5</b>. Debe haber creado antes su cuenta de Barra.</p>
+          <p class="small muted" style="margin:4px 0 12px">Tú creas la cuenta del bartender y le entregas su correo y su contraseña temporal. Después él inicia sesión como Barra con esos datos. Si ya tiene cuenta (mismo RUT), se suma a este club.</p>
           <form class="form" id="staffForm" autocomplete="off" style="max-width:420px">
+            <label>Nombre<input id="st-name" placeholder="Nombre y apellido" required></label>
             <label>RUT (formato 12.345.678-5)<input id="st-rut" placeholder="12.345.678-5" maxlength="12" required></label>
+            <label>Correo<input id="st-email" type="email" placeholder="correo@ejemplo.com" required></label>
+            <label>Teléfono (formato +56 9 1234 5678)<input id="st-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
+            <label>Contraseña temporal (mínimo 6 caracteres)<input id="st-pass" type="password" required></label>
             <div id="staffMsg" aria-live="polite"></div>
             <button class="btn" type="submit">Agregar al equipo</button>
           </form>
@@ -958,7 +962,7 @@ a.arow{text-decoration:none}
     } else {
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
-        '<div class="field-l"><span class="fl">Soy</span><div class="tabs rolepick" role="radiogroup" aria-label="Tipo de cuenta" style="margin:6px 0 0"><button type="button" class="tab" role="radio" data-surole="cliente" aria-selected="true">Cliente<small>Pido y pago</small></button><button type="button" class="tab" role="radio" data-surole="barra" aria-selected="false">Barra<small>Entrego pedidos</small></button></div></div>' +
+        '<div class="field-l"><span class="fl">Soy</span><div class="tabs rolepick" role="radiogroup" aria-label="Tipo de cuenta" style="margin:6px 0 0"><button type="button" class="tab" role="radio" data-surole="cliente" aria-selected="true">Cliente<small>Pido y pago</small></button></div></div>' +
         '<div class="field-l" id="suClubWrap" hidden><span class="fl">Club donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente del club debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
@@ -2056,13 +2060,23 @@ a.arow{text-decoration:none}
       state.users.push(nu); saveUser(nu); login(nu.id);
     } else if (id === "staffForm") {
       e.preventDefault();
-      var sr2 = $("st-rut").value.trim(), m = $("staffMsg"), gc2 = actClub(me());
+      var m = $("staffMsg"), gc2 = actClub(me()), sr2 = $("st-rut").value.trim(), sn = $("st-name").value.trim(), se = $("st-email").value.trim(), stl = $("st-tel").value.trim(), spw = $("st-pass").value;
+      if (!me() || me().role !== "gerente") return;
       if (!rutValid(sr2)) { m.innerHTML = '<div class="msg">' + esc(RUT_MSG) + "</div>"; return; }
       var bt = state.users.filter(function (x) { return x.role === "barra" && x.rut === sr2; })[0];
-      if (!bt) { m.innerHTML = '<div class="msg">No hay ningún bartender registrado con ese RUT. Pídele que cree su cuenta de Barra con su RUT.</div>'; return; }
-      if (clubsOf(bt).indexOf(gc2) >= 0) { m.innerHTML = '<div class="msg">' + esc(bt.name) + " ya está en el equipo de este club.</div>"; return; }
-      bt.clubIds = clubsOf(bt).concat([gc2]); bt.requests = (bt.requests || []).map(function (r) { return r.clubId === gc2 ? Object.assign({}, r, { status: "aprobada" }) : r; }); saveUser(bt);
-      m.innerHTML = '<div class="msg ok">' + esc(bt.name) + " se agregó al equipo.</div>";
+      if (bt) {
+        if (clubsOf(bt).indexOf(gc2) >= 0) { m.innerHTML = '<div class="msg">' + esc(bt.name) + " ya está en el equipo de este club.</div>"; return; }
+        bt.clubIds = clubsOf(bt).concat([gc2]); saveUser(bt);
+        m.innerHTML = '<div class="msg ok">' + esc(bt.name) + " ya tenía cuenta y se sumó a este club.</div>";
+      } else {
+        if (!sn) { m.innerHTML = '<div class="msg">Escribe el nombre del bartender.</div>'; return; }
+        if (emailTaken(se)) { m.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
+        if (!telValid(stl)) { m.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
+        if (spw.length < 6) { m.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
+        var nb = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: sn, email: se, pass: spw, role: "barra", rut: sr2, tel: stl, clubId: gc2, clubIds: [gc2], requests: [] };
+        state.users.push(nb); saveUser(nb);
+        m.innerHTML = '<div class="msg ok">Listo. ' + esc(sn) + " ya puede iniciar sesión como Barra con su correo y la contraseña temporal.</div>";
+      }
       e.target.reset(); renderGerente();
     } else if (id === "itemForm") {
       e.preventDefault();
