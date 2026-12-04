@@ -1631,10 +1631,10 @@ a.arow{text-decoration:none}
     $("reqBox").innerHTML = pend.length ? '<div class="card"><h2>Solicitudes de bartenders</h2><p class="small muted" style="margin:4px 0 12px">Personas que quieren trabajar en ' + esc(gcl ? gcl.name : "tu local") + '.</p><div class="list">' + pend.map(function (x) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.rut || "sin RUT") + " · " + esc(x.tel || "sin teléfono") + " · " + esc(x.email) + '</div></div><button type="button" class="btn sm confirmbtn" data-act="reqOk" data-v="' + esc(x.id) + '">Aprobar</button><button type="button" class="btn sm cancelbtn" data-act="reqNo" data-v="' + esc(x.id) + '">Rechazar</button></div>';
     }).join("") + "</div></div>" : "";
-    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
+    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th></th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
       return (p.role === q.role ? 0 : p.role === "barra" ? -1 : 1) || p.name.localeCompare(q.name);
     }).map(function (x) {
-      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td></tr>";
+      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td><td>" + (x.role === "barra" ? delBtn("team:" + x.id + ":" + gc, "Quitar") : "") + "</td></tr>";
     }).join("") + "</tbody>";
   }
 
@@ -1670,7 +1670,7 @@ a.arow{text-decoration:none}
   function delAsk(v) {
     var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1), t = "", b = "", need = "", lbl = "Eliminar";
     if (kind === "club") { var c = clubById(key); need = c ? c.name : ""; t = "¿Eliminar el club " + need + "?"; b = "Se borrarán también sus pedidos y las cuentas de gerente y barra que trabajan solo en él. No se puede deshacer."; }
-    else if (kind === "team") { var tp = key.split(":"), tu = userById(tp[0]), tc = clubById(tp[1]); t = "¿Quitar a " + (tu ? tu.name : "esta persona") + (tc ? " de " + tc.name : "") + "?"; b = "Perderá el acceso a este club. Si no trabaja en otra, su cuenta se elimina."; lbl = "Quitar"; }
+    else if (kind === "team") { var tp = key.split(":"), tu = userById(tp[0]), tc = clubById(tp[1]); t = "¿Quitar a " + (tu ? tu.name : "esta persona") + (tc ? " de " + tc.name : "") + "?"; b = me() && me().role === "gerente" ? "Perderá el acceso a este club. Su cuenta de bartender se mantiene y podrá postular otra vez." : "Perderá el acceso a este club. Si no trabaja en otra, su cuenta se elimina."; lbl = "Quitar"; }
     else if (kind === "user") { var uu = userById(key); t = "¿Eliminar la cuenta de " + (uu ? uu.name : "este usuario") + "?"; b = "No se puede deshacer."; }
     else { t = "¿Eliminar el pedido " + key + "?"; b = "No se puede deshacer."; }
     state.delKey = v;
@@ -1683,7 +1683,13 @@ a.arow{text-decoration:none}
     var inp = document.getElementById("delName"); if (inp) inp.focus();
   }
   function doDelete(v) {
-    var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1);
+    var kind = v.slice(0, v.indexOf(":")), key = v.slice(v.indexOf(":") + 1), au = me();
+    if (au && au.role === "gerente") {
+      var gp = key.split(":"), gt = userById(gp[0]);
+      if (kind === "team" && gt && gt.role === "barra" && gp[1] === clubIdOf(au) && clubsOf(gt).indexOf(gp[1]) >= 0) { gt.clubIds = clubsOf(gt).filter(function (i) { return i !== gp[1]; }); if (gt.clubIds.length) gt.clubId = gt.clubIds[0]; saveUser(gt); }
+      renderAll(); return;
+    }
+    if (!au || au.role !== "admin") return;
     if (kind === "order") dropOrder(key);
     else if (kind === "user") dropUser(key);
     else if (kind === "team") {
