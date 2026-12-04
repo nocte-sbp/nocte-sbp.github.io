@@ -637,7 +637,7 @@ a.arow{text-decoration:none}
             <label id="cl-gw2-l" hidden>¿Cuál?<input id="cl-gw2" placeholder="Nombre de la pasarela"></label>
             <label>Nombre del gerente<input id="cl-gname" required></label>
             <label>Correo del gerente<input id="cl-gemail" type="email" required></label>
-            <label>Teléfono del gerente (formato +56 9 1234 5678)<input id="cl-gtel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
+            <label>Teléfono del gerente<input id="cl-gtel" maxlength="16" inputmode="tel" required></label>
             <label>Contraseña (mínimo 6 caracteres)<input id="cl-gpass" type="password" required></label>
             <div id="clubMsg" aria-live="polite"></div>
             <button class="btn" type="submit">Crear club</button>
@@ -655,7 +655,7 @@ a.arow{text-decoration:none}
               <label>Contraseña (mínimo 6 caracteres)<input id="tm-pass" type="password" required></label>
               <div id="tmBirthHost"></div>
               <label id="tmRutWrap">RUT (formato 12.345.678-5)<input id="tm-rut" placeholder="12.345.678-5" maxlength="12" autocomplete="off"></label>
-              <label>Teléfono (formato +56 9 1234 5678)<input id="tm-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>
+              <label>Teléfono<input id="tm-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>
               <div id="teamMsg" aria-live="polite"></div>
               <button class="btn" type="submit">Agregar</button>
             </form>
@@ -698,7 +698,7 @@ a.arow{text-decoration:none}
             <label>RUT (formato 12.345.678-5)<input id="st-rut" placeholder="12.345.678-5" maxlength="12" required></label>
             <label>Correo<input id="st-email" type="email" placeholder="correo@ejemplo.com" required></label>
             <div id="stBirthHost"></div>
-            <label>Teléfono (formato +56 9 1234 5678)<input id="st-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
+            <label>Teléfono<input id="st-tel" maxlength="16" inputmode="tel" required></label>
             <label>Contraseña temporal (mínimo 6 caracteres)<input id="st-pass" type="password" required></label>
             <div id="staffMsg" aria-live="polite"></div>
             <button class="btn" type="submit">Agregar al equipo</button>
@@ -977,7 +977,7 @@ a.arow{text-decoration:none}
       form = '<h2 class="gh">Cambia tu contraseña</h2><p class="gs">Para clientes. Confirma tu correo, tu fecha de nacimiento y tu teléfono, y elige una contraseña nueva. Si eres bartender o gerente, pídele el cambio a tu gerente o al administrador.</p>' +
         '<form class="form" id="resetForm" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" required></label>' +
         bdateHtml("rs-birth") +
-        '<label>Teléfono (formato +56 9 1234 5678)<input id="rs-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
+        '<label>Teléfono<input id="rs-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
         '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
         '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
         '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
@@ -992,7 +992,7 @@ a.arow{text-decoration:none}
         '<div class="field-l" id="suClubWrap" hidden><span class="fl">Club donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente del club debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
-        '<label id="suTelWrap">Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
+        '<label id="suTelWrap">Teléfono<input id="su-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
         '<label>Correo<input id="su-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña (mínimo 6 caracteres)<input id="su-pass" type="password" placeholder="••••••" required></label>' +
         bdateHtml("su-birth") +
@@ -1827,7 +1827,7 @@ a.arow{text-decoration:none}
         var np = state.orders.filter(function (o) { return o.userId === x.id; }).length;
         var inp = function (f, lab, ph, ml) { return '<input class="uedit" data-uid="' + esc(x.id) + '" data-f="' + f + '" aria-label="' + lab + '" placeholder="' + ph + '"' + (ml ? ' maxlength="' + ml + '"' : "") + ' value="' + esc(x[f] || "") + '">'; };
         return "<tr><td>" + inp("name", "Nombre", "", 0) + "</td><td>" + inp("email", "Correo", "", 0) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td>" +
-          (staffRole ? inp("tel", "Teléfono", "+56 9 1234 5678", 16) : (x.tel ? esc(x.tel) : "—")) + "</td><td>" + (staffRole ? inp("rut", "RUT", "12.345.678-5", 12) : (x.rut ? esc(x.rut) : "—")) + "</td><td class=\"num\">" + birthFmt(x.birth) + "</td><td>" +
+          (staffRole ? inp("tel", "Teléfono", "", 16) : (x.tel ? esc(x.tel) : "—")) + "</td><td>" + (staffRole ? inp("rut", "RUT", "12.345.678-5", 12) : (x.rut ? esc(x.rut) : "—")) + "</td><td class=\"num\">" + birthFmt(x.birth) + "</td><td>" +
           (x.role === "gerente" && clubsOf(x).length === 1 ? '<select class="uedit" data-uid="' + esc(x.id) + '" data-f="clubId" aria-label="Club">' + opts + "</select>" : dc) + '</td><td class="num">' + (x.role === "cliente" ? np : "—") + "</td><td>" + (x.id === u.id ? "" : delBtn("user:" + x.id, "Eliminar")) + "</td></tr>";
       }).join("") + (us.length ? "" : '<tr><td colspan="9" class="muted">No hay cuentas con ese filtro.</td></tr>') + "</tbody>";
     }
