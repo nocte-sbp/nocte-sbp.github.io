@@ -640,7 +640,7 @@ a.arow{text-decoration:none}
             <label>Nombre del gerente<input id="cl-gname" required></label>
             <label>Correo del gerente<input id="cl-gemail" type="email" required></label>
             <label>Teléfono del gerente<input id="cl-gtel" maxlength="16" inputmode="tel" required></label>
-            <label>Contraseña (mínimo 6 caracteres)<input id="cl-gpass" type="password" required></label>
+            <label>Contraseña (6 o más caracteres, con una mayúscula, un número y un símbolo)<input id="cl-gpass" type="password" required></label>
             <div id="clubMsg" aria-live="polite"></div>
             <button class="btn" type="submit">Crear club</button>
           </form></div></div>
@@ -654,7 +654,7 @@ a.arow{text-decoration:none}
               <label>Rol<select id="tm-role"><option value="barra">Barra</option><option value="gerente">Gerente</option></select></label>
               <label>Nombre<input id="tm-name" required></label>
               <label>Correo<input id="tm-email" type="email" required></label>
-              <label>Contraseña (mínimo 6 caracteres)<input id="tm-pass" type="password" required></label>
+              <label>Contraseña (6 o más caracteres, con una mayúscula, un número y un símbolo)<input id="tm-pass" type="password" required></label>
               <div id="tmBirthHost"></div>
               <label id="tmRutWrap">RUT<input id="tm-rut" maxlength="12" autocomplete="off"></label>
               <label>Teléfono<input id="tm-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>
@@ -701,7 +701,7 @@ a.arow{text-decoration:none}
             <label>Correo<input id="st-email" type="email" placeholder="correo@ejemplo.com" required></label>
             <div id="stBirthHost"></div>
             <label>Teléfono<input id="st-tel" maxlength="16" inputmode="tel" required></label>
-            <label>Contraseña temporal (mínimo 6 caracteres)<input id="st-pass" type="password" required></label>
+            <label>Contraseña temporal (6 o más caracteres, con una mayúscula, un número y un símbolo)<input id="st-pass" type="password" required></label>
             <div id="staffMsg" aria-live="polite"></div>
             <button class="btn" type="submit">Agregar al equipo</button>
           </form>
@@ -790,6 +790,8 @@ a.arow{text-decoration:none}
     d = d.replace(/^9/, "").slice(0, 8);
     return "+56 9" + (d ? " " + d.slice(0, 4) + (d.length > 4 ? " " + d.slice(4) : "") : "");
   }
+  function pwValid(w) { return typeof w === "string" && w.length >= 6 && /[A-ZÁÉÍÓÚÑÜ]/.test(w) && /[0-9]/.test(w) && /[^A-Za-z0-9ÁÉÍÓÚÑÜáéíóúñü\s]/.test(w); }
+  var PW_MSG = "La contraseña debe tener 6 o más caracteres, con al menos una mayúscula, un número y un símbolo (por ejemplo ! # $ %).";
   function telValid(t) { return /^\+56 9 [0-9]{4} [0-9]{4}$/.test(t); }
   var TEL_MSG = "Escribe el teléfono con este formato exacto: +56 9 1234 5678.";
   /* Versión de prueba: con DEMO_QUICK en true hay accesos rápidos, clientes y pedidos de ejemplo. Poner en false antes del lanzamiento real. */
@@ -980,7 +982,7 @@ a.arow{text-decoration:none}
         '<form class="form" id="resetForm" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" required></label>' +
         bdateHtml("rs-birth") +
         '<label>Teléfono<input id="rs-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
-        '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
+        '<label>Contraseña nueva (6 o más caracteres, con una mayúscula, un número y un símbolo)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
         '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
         '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
     } else if (login) {
@@ -996,7 +998,7 @@ a.arow{text-decoration:none}
         '<label id="suRutWrap" hidden>RUT<input id="su-rut" maxlength="12" inputmode="text" autocomplete="off"></label>' +
         '<label id="suTelWrap">Teléfono<input id="su-tel" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
         '<label>Correo<input id="su-email" type="email" placeholder="tu@correo.cl" required></label>' +
-        '<label>Contraseña (mínimo 6 caracteres)<input id="su-pass" type="password" placeholder="••••••" required></label>' +
+        '<label>Contraseña (6 o más caracteres, con una mayúscula, un número y un símbolo)<input id="su-pass" type="password" placeholder="••••••" required></label>' +
         bdateHtml("su-birth") +
         '<div id="authMsg" aria-live="polite"></div><button class="btn glow" type="submit">Crear cuenta y entrar</button></form>';
     }
@@ -2083,7 +2085,7 @@ a.arow{text-decoration:none}
     } else if (id === "resetForm") {
       e.preventDefault();
       var rem = $("rs-email").value.trim().toLowerCase(), rb = $("rs-birth").value, rt = $("rs-tel").value.trim(), rp = $("rs-pass").value, rp2 = $("rs-pass2").value;
-      if (rp.length < 6) { authMsg("La contraseña nueva debe tener al menos 6 caracteres."); return; }
+      if (!pwValid(rp)) { authMsg(PW_MSG); return; }
       if (rp !== rp2) { authMsg("Las contraseñas no coinciden."); return; }
       var ru = state.users.filter(function (x) { return x.role === "cliente" && x.email.toLowerCase() === rem && x.birth && x.birth === rb && x.tel && x.tel === rt; })[0];
       if (!ru) { authMsg("Los datos no coinciden con ninguna cuenta de cliente. Revisa tu correo, tu fecha de nacimiento y tu teléfono."); return; }
@@ -2097,7 +2099,7 @@ a.arow{text-decoration:none}
       e.preventDefault();
       var name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value, birth = $("su-birth").value;
       if (name.length < 2) { authMsg("Escribe tu nombre."); return; }
-      if (pass.length < 6) { authMsg("La contraseña debe tener al menos 6 caracteres."); return; }
+      if (!pwValid(pass)) { authMsg(PW_MSG); return; }
       var wantRole = $("su-role").value === "barra" ? "barra" : "cliente";
       if (emailRoleTaken(email, wantRole)) { authMsg("Ese correo ya tiene una cuenta de " + ROLES[wantRole] + ". Entra con él o usa otro."); return; }
       if (state.users.some(function (x) { return (x.role === "gerente" || x.role === "admin") && x.email.toLowerCase() === email.toLowerCase(); })) { authMsg("Ese correo ya tiene una cuenta. Entra con él o usa otro."); return; }
@@ -2131,7 +2133,7 @@ a.arow{text-decoration:none}
         if (sag < 0 || sag > 110) { m.innerHTML = '<div class="msg">Elige la fecha de nacimiento del bartender.</div>'; return; }
         if (sag < 18) { m.innerHTML = '<div class="msg">El bartender debe ser mayor de 18 años.</div>'; return; }
         if (!telValid(stl)) { m.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
-        if (spw.length < 6) { m.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
+        if (!pwValid(spw)) { m.innerHTML = '<div class="msg">' + esc(PW_MSG) + "</div>"; return; }
         var nb = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: sn, email: se, pass: spw, role: "barra", rut: sr2, tel: stl, birth: $("st-birth").value, clubId: gc2, clubIds: [gc2], requests: [] };
         state.users.push(nb); saveUser(nb);
         m.innerHTML = '<div class="msg ok">Listo. ' + esc(sn) + " ya puede iniciar sesión como Barra con su correo y la contraseña temporal.</div>";
@@ -2151,7 +2153,7 @@ a.arow{text-decoration:none}
       var gn = $("cl-gname").value.trim(), ge = $("cl-gemail").value.trim(), gp = $("cl-gpass").value, gtl = $("cl-gtel").value.trim(), am = $("clubMsg");
       if (!telValid(gtl)) { am.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
       if (emailTaken(ge)) { am.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
-      if (gp.length < 6) { am.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
+      if (!pwValid(gp)) { am.innerHTML = '<div class="msg">' + esc(PW_MSG) + "</div>"; return; }
       var ng = { id: "g" + Date.now().toString(36), name: gn, email: ge, pass: gp, role: "gerente", clubId: nc.id, tel: gtl };
       state.clubs.push(nc); state.users.push(ng); saveClub(nc); saveUser(ng); state.adminClub = nc.id;
       am.innerHTML = '<div class="msg ok">Club creado con la carta base. Edita sus productos y precios abajo.</div>'; state.addClub = false;
@@ -2160,7 +2162,7 @@ a.arow{text-decoration:none}
       e.preventDefault();
       var tcid = state.adminClub, tr = $("tm-role").value, tmm = $("teamMsg"), te = $("tm-email").value.trim(), tpw = $("tm-pass").value, trut = $("tm-rut").value.trim(), ttel = $("tm-tel").value.trim();
       if (emailTaken(te)) { tmm.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
-      if (tpw.length < 6) { tmm.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
+      if (!pwValid(tpw)) { tmm.innerHTML = '<div class="msg">' + esc(PW_MSG) + "</div>"; return; }
       var tn = { id: "t" + Date.now().toString(36), name: $("tm-name").value.trim(), email: te, pass: tpw, role: tr, clubId: tcid };
       if (tr === "barra") {
         if (!rutValid(trut)) { tmm.innerHTML = '<div class="msg">' + esc(RUT_MSG) + "</div>"; return; }
