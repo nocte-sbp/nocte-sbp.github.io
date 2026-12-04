@@ -792,7 +792,7 @@ a.arow{text-decoration:none}
   var DEMO_QUICK = true;
   function seedUsers() {
     return [
-      { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", methods: [], pm: null },
+      { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", tel: "+56 9 8888 8888", methods: [], pm: null },
       { id: "u3", name: "Sebastián Núñez", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
       { id: "u4", name: "Andrea Salazar", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
       { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
@@ -972,9 +972,10 @@ a.arow{text-decoration:none}
       '<button type="button" role="tab" data-auth="login" aria-selected="' + (login || reset) + '">Entrar</button>' +
       '<button type="button" role="tab" data-auth="signup" aria-selected="' + (!login && !reset) + '">Registrarme</button></div>';
     if (reset) {
-      form = '<h2 class="gh">Cambia tu contraseña</h2><p class="gs">Para clientes. Confirma tu correo y tu fecha de nacimiento, y elige una contraseña nueva. Si eres bartender o gerente, pídele el cambio a tu gerente o al administrador.</p>' +
+      form = '<h2 class="gh">Cambia tu contraseña</h2><p class="gs">Para clientes. Confirma tu correo, tu fecha de nacimiento y tu teléfono, y elige una contraseña nueva. Si eres bartender o gerente, pídele el cambio a tu gerente o al administrador.</p>' +
         '<form class="form" id="resetForm" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" required></label>' +
         bdateHtml("rs-birth") +
+        '<label>Teléfono (formato +56 9 1234 5678)<input id="rs-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
         '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
         '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
         '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
@@ -989,7 +990,7 @@ a.arow{text-decoration:none}
         '<div class="field-l" id="suClubWrap" hidden><span class="fl">Club donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente del club debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
-        '<label id="suTelWrap" hidden>Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off"></label>' +
+        '<label id="suTelWrap">Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>' +
         '<label>Correo<input id="su-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña (mínimo 6 caracteres)<input id="su-pass" type="password" placeholder="••••••" required></label>' +
         bdateHtml("su-birth") +
@@ -1848,7 +1849,7 @@ a.arow{text-decoration:none}
     if (d) { login(d.getAttribute("data-demo")); return; }
     if (!e.target.closest(".dd")) Array.prototype.forEach.call(document.querySelectorAll(".ddm"), function (x) { x.hidden = true; });
     var sr1 = e.target.closest("[data-surole]");
-    if (sr1) { var rv = sr1.getAttribute("data-surole"); $("su-role").value = rv; $("suClubWrap").hidden = rv !== "barra"; $("suRutWrap").hidden = rv !== "barra"; $("suTelWrap").hidden = rv !== "barra"; Array.prototype.forEach.call(document.querySelectorAll("[data-surole]"), function (x) { x.setAttribute("aria-selected", x === sr1); }); return; }
+    if (sr1) { var rv = sr1.getAttribute("data-surole"); $("su-role").value = rv; $("suClubWrap").hidden = rv !== "barra"; $("suRutWrap").hidden = rv !== "barra";  Array.prototype.forEach.call(document.querySelectorAll("[data-surole]"), function (x) { x.setAttribute("aria-selected", x === sr1); }); return; }
     var sc1 = e.target.closest("[data-suclub]");
     if (sc1) { $("su-club").value = sc1.getAttribute("data-suclub"); Array.prototype.forEach.call(document.querySelectorAll("[data-suclub]"), function (x) { x.setAttribute("aria-pressed", x === sc1); }); return; }
     var at = e.target.closest("[data-atab]");
@@ -2040,11 +2041,11 @@ a.arow{text-decoration:none}
     if (f === "price") m.price = Math.max(0, Math.round(+e.target.value) || 0); else if (f === "name") { if (e.target.value.trim()) m.name = e.target.value.trim(); } else m[f] = e.target.value;
     saveClub(c);
   });
-  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
+  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "rs-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
   document.addEventListener("change", function (e) {
     if (e.target.id === "splitChk") { state.splitOnPay = e.target.checked; renderPhone(); }
     if (e.target.className === "unitpm") { state.unitPm[+e.target.getAttribute("data-unit")] = e.target.value; renderPhone(); }
-    if (e.target.id === "su-role") { $("suClubWrap").hidden = e.target.value !== "barra"; $("suRutWrap").hidden = e.target.value !== "barra"; $("suTelWrap").hidden = e.target.value !== "barra"; }
+    if (e.target.id === "su-role") { $("suClubWrap").hidden = e.target.value !== "barra"; $("suRutWrap").hidden = e.target.value !== "barra";  }
   });
   document.addEventListener("submit", function (e) {
     var id = e.target.id;
@@ -2069,11 +2070,11 @@ a.arow{text-decoration:none}
       }, fail);
     } else if (id === "resetForm") {
       e.preventDefault();
-      var rem = $("rs-email").value.trim().toLowerCase(), rb = $("rs-birth").value, rp = $("rs-pass").value, rp2 = $("rs-pass2").value;
+      var rem = $("rs-email").value.trim().toLowerCase(), rb = $("rs-birth").value, rt = $("rs-tel").value.trim(), rp = $("rs-pass").value, rp2 = $("rs-pass2").value;
       if (rp.length < 6) { authMsg("La contraseña nueva debe tener al menos 6 caracteres."); return; }
       if (rp !== rp2) { authMsg("Las contraseñas no coinciden."); return; }
-      var ru = state.users.filter(function (x) { return x.role === "cliente" && x.email.toLowerCase() === rem && x.birth && x.birth === rb; })[0];
-      if (!ru) { authMsg("Los datos no coinciden con ninguna cuenta de cliente. Revisa tu correo y tu fecha de nacimiento."); return; }
+      var ru = state.users.filter(function (x) { return x.role === "cliente" && x.email.toLowerCase() === rem && x.birth && x.birth === rb && x.tel && x.tel === rt; })[0];
+      if (!ru) { authMsg("Los datos no coinciden con ninguna cuenta de cliente. Revisa tu correo, tu fecha de nacimiento y tu teléfono."); return; }
       sha256Hex("nocte:" + rem + ":" + rp).then(function (hx) {
         ru.ph = hx; delete ru.pass; saveUser(ru);
         state.authMode = "login"; var g = document.querySelector("#auth .glass"); if (g) g.innerHTML = authGlass("right"); else renderAuth();
@@ -2092,13 +2093,14 @@ a.arow{text-decoration:none}
       if (age < 0 || age > 110) { authMsg("Ingresa una fecha de nacimiento válida."); return; }
       if (age < 18) { authMsg("Esta plataforma es solo para mayores de 18 años, por eso no puedes crear una cuenta."); return; }
       var sr = $("su-role").value === "barra" ? "barra" : "cliente", sc = $("su-club").value, srut = $("su-rut").value.trim(), stel = $("su-tel").value.trim();
+      if (sr === "cliente" && !telValid(stel)) { authMsg(TEL_MSG); return; }
       if (sr === "barra") {
         if (!rutValid(srut)) { authMsg(RUT_MSG); return; }
         if (state.users.some(function (x) { return x.rut === srut; })) { authMsg("Ese RUT ya tiene una cuenta."); return; }
         if (!telValid(stel)) { authMsg(TEL_MSG); return; }
       }
       var nu = sr === "barra" ? { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "barra", rut: srut, tel: stel, birth: birth, clubId: sc, clubIds: [], requests: [{ clubId: sc, status: "pendiente", ts: Date.now() }] }
-        : { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "cliente", birth: birth, methods: [], pm: null };
+        : { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, email: email, pass: pass, role: "cliente", birth: birth, tel: stel, methods: [], pm: null };
       state.users.push(nu); saveUser(nu); login(nu.id);
     } else if (id === "staffForm") {
       e.preventDefault();
