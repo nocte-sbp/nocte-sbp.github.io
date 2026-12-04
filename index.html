@@ -1458,6 +1458,7 @@ a.arow{text-decoration:none}
     }).join("") + "</div>" + (others.length && px !== "ger" ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar local") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div><button type="button" class="btn sm ghost" data-act="barAdd" data-v="' + esc(c.id) + '">Agregar</button></div>';
     }).join("") + "</div>") : "") : "");
+    if (px === "ger" && ac) p.insertAdjacentHTML("beforeend", '<div style="margin-top:18px">' + hrBox(ac) + "</div>");
     p.insertAdjacentHTML("beforeend", fbHtml());
     if (keepQ !== null) { var lq = $("localQ"); if (lq) { lq.focus(); try { lq.setSelectionRange(keepQ, keepQ); } catch (x) {} } }
   }
@@ -1534,6 +1535,10 @@ a.arow{text-decoration:none}
   function hrMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function clubHours(cid) { var c = clubById(cid) || {}, o = hrMin(c.open), x = hrMin(c.close); return { open: o == null ? "22:00" : c.open, close: x == null ? "06:00" : c.close }; }
   function nightKey(ts, cid) { var h = clubHours(cid), o = hrMin(h.open), x = hrMin(h.close), d = new Date(ts - (x <= o ? x : 0) * 60000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function hrBox(cid) {
+    var hh = clubHours(cid), c = { id: cid };
+    return '<div class="vipbox hrbox" data-club="' + esc(cid) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario.</span><div class="row" style="gap:10px;flex-wrap:wrap"><label class="small muted">Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra" style="display:block;margin-top:4px"></label><label class="small muted">Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra" style="display:block;margin-top:4px"></label></div></div>';
+  }
   function hoursLabel(cid) { var h = clubHours(cid); return h.open + " a " + h.close; }
   function nightStats(os) {
     var v = os.reduce(function (s2, o) { return s2 + totalOf(o.items, o.clubId); }, 0), dn = os.filter(function (o) { return o.status !== "pagado" && o.deliveredAt; });
@@ -1639,7 +1644,7 @@ a.arow{text-decoration:none}
       return '<button type="button" class="chip" data-act="cartaCat" data-v="' + k + '" aria-pressed="' + (fc === k) + '">' + (k === "Todos" ? "" : catIc(k, 16)) + (k === "Cigarros" ? "Cigarros y vapers" : k) + " · " + n + "</button>";
     }).join("") + "</div>";
     var vip = '<div class="vipbox" data-club="' + esc(c.id) + '"><label><b>Monto desde el cual el QR es dorado</b><span class="small muted" style="display:block;margin:2px 0 6px">Los pedidos de este monto o más salen con QR dorado y se atienden primero en la barra, aunque no lleven propina. Déjalo en 0 para no usarlo.</span><input data-vip type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej: 50000" value="' + (+c.vipMin > 0 ? +c.vipMin : "") + '" aria-label="Monto desde el cual el QR es dorado"></label></div>';
-    var hh = clubHours(c.id), hrs = '<div class="vipbox hrbox" data-club="' + esc(c.id) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario.</span><div class="row" style="gap:10px;flex-wrap:wrap"><label class="small muted">Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra" style="display:block;margin-top:4px"></label><label class="small muted">Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra" style="display:block;margin-top:4px"></label></div></div>';
+    var hrs = me() && me().role === "gerente" ? "" : hrBox(c.id);
     return hrs + vip + chips + '<div class="stack">' + all.filter(function (m) { return fc === "Todos" || m.cat === fc; }).map(function (m) {
       return '<div class="citem" data-club="' + esc(c.id) + '" data-item="' + esc(m.id) + '"><input data-f="name" aria-label="Nombre" value="' + esc(m.name) + '"><input data-f="price" type="number" min="0" step="100" aria-label="Precio" value="' + m.price + '">' + dd(m.cat) + '<button type="button" class="btn sm ghost danger" data-act="itemDel" data-v="' + esc(m.id) + '" data-club="' + esc(c.id) + '">Quitar</button></div>';
     }).join("") + '</div><form class="citem add" id="itemForm" data-club="' + esc(c.id) + '" autocomplete="off"><input id="ni-name" aria-label="Nombre del producto nuevo" placeholder="Producto nuevo" required><input id="ni-price" type="number" min="0" step="100" aria-label="Precio" placeholder="Precio" required>' + dd(fc === "Todos" ? "Tragos" : fc, "ni-cat") + '<button class="btn sm" type="submit">Agregar</button></form>';
