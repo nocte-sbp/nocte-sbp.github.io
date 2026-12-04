@@ -795,8 +795,8 @@ a.arow{text-decoration:none}
   function seedUsers() {
     return [
       { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", tel: "+56 9 8888 8888", methods: [], pm: null },
-      { id: "u3", name: "Sebastián Núñez", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
-      { id: "u4", name: "Andrea Salazar", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
+      { id: "u3", name: "Sebastián Núñez", birth: "1996-03-14", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
+      { id: "u4", name: "Andrea Salazar", birth: "1988-09-02", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
       { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
     ].concat(!DEMO_QUICK ? [] : [
       { id: "u21", name: "Camila Rojas", email: "nocte.demo+camila@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
@@ -804,14 +804,14 @@ a.arow{text-decoration:none}
       { id: "u23", name: "Valentina Muñoz", email: "nocte.demo+valentina@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u24", name: "Felipe Araya", email: "nocte.demo+felipe@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u25", name: "Javiera Pizarro", email: "nocte.demo+javiera@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
-      { id: "u31", name: "Constanza Vera", email: "nocte.demo+constanza@example.com", role: "barra", rut: "12.222.222-2", tel: "+56 9 3333 3331", clubId: "c1" },
-      { id: "u32", name: "Matías Pérez", email: "nocte.demo+matias@example.com", role: "barra", rut: "13.333.333-3", tel: "+56 9 3333 3332", clubId: "c1" },
-      { id: "u33", name: "Javiera Soto", email: "nocte.demo+javiera.soto@example.com", role: "barra", rut: "14.444.444-4", tel: "+56 9 4444 4441", clubId: "c2" },
-      { id: "u34", name: "Tomás Herrera", email: "nocte.demo+tomas@example.com", role: "barra", rut: "15.555.555-5", tel: "+56 9 4444 4442", clubId: "c2" },
-      { id: "u35", name: "Nicolás Rivera", email: "nocte.demo+nicolas@example.com", role: "barra", rut: "16.666.666-6", tel: "+56 9 5555 5551", clubId: "c3" },
-      { id: "u36", name: "Francisca Díaz", email: "nocte.demo+francisca@example.com", role: "barra", rut: "17.777.777-7", tel: "+56 9 5555 5552", clubId: "c3" },
-      { id: "u41", name: "Rodrigo Fuentes", email: "nocte.demo+rodrigo@example.com", role: "gerente", tel: "+56 9 6666 6661", clubId: "c2" },
-      { id: "u42", name: "Daniela Contreras", email: "nocte.demo+daniela@example.com", role: "gerente", tel: "+56 9 6666 6662", clubId: "c3" }
+      { id: "u31", name: "Constanza Vera", birth: "1998-07-21", email: "nocte.demo+constanza@example.com", role: "barra", rut: "12.222.222-2", tel: "+56 9 3333 3331", clubId: "c1" },
+      { id: "u32", name: "Matías Pérez", birth: "1997-11-05", email: "nocte.demo+matias@example.com", role: "barra", rut: "13.333.333-3", tel: "+56 9 3333 3332", clubId: "c1" },
+      { id: "u33", name: "Javiera Soto", birth: "1999-02-17", email: "nocte.demo+javiera.soto@example.com", role: "barra", rut: "14.444.444-4", tel: "+56 9 4444 4441", clubId: "c2" },
+      { id: "u34", name: "Tomás Herrera", birth: "1995-06-30", email: "nocte.demo+tomas@example.com", role: "barra", rut: "15.555.555-5", tel: "+56 9 4444 4442", clubId: "c2" },
+      { id: "u35", name: "Nicolás Rivera", birth: "1994-12-09", email: "nocte.demo+nicolas@example.com", role: "barra", rut: "16.666.666-6", tel: "+56 9 5555 5551", clubId: "c3" },
+      { id: "u36", name: "Francisca Díaz", birth: "2000-04-25", email: "nocte.demo+francisca@example.com", role: "barra", rut: "17.777.777-7", tel: "+56 9 5555 5552", clubId: "c3" },
+      { id: "u41", name: "Rodrigo Fuentes", birth: "1987-08-11", email: "nocte.demo+rodrigo@example.com", role: "gerente", tel: "+56 9 6666 6661", clubId: "c2" },
+      { id: "u42", name: "Daniela Contreras", birth: "1990-01-28", email: "nocte.demo+daniela@example.com", role: "gerente", tel: "+56 9 6666 6662", clubId: "c3" }
     ]);
   }
   function seedOrders() {
@@ -1592,6 +1592,7 @@ a.arow{text-decoration:none}
     return { n: os.length, v: v, t: os.length ? Math.round(v / os.length) : null, u: os.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0), e: os.filter(function (o) { return o.status !== "pagado"; }).length,
       m: dn.length ? dn.reduce(function (s2, o) { return s2 + Math.max(0, o.deliveredAt - o.paidAt); }, 0) / dn.length / 60000 : null, c: Object.keys(os.reduce(function (a, o) { a[o.userId] = 1; return a; }, {})).length };
   }
+  function birthFmt(b) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ""); return m ? m[3] + "-" + m[2] + "-" + m[1] : "—"; }
   function fillBirthHosts() {
     var h1 = $("stBirthHost"), h2 = $("tmBirthHost");
     if (h1 && !h1.firstChild) h1.innerHTML = bdateHtml("st-birth");
@@ -1675,10 +1676,10 @@ a.arow{text-decoration:none}
     $("reqBox").innerHTML = pend.length ? '<div class="card"><h2>Solicitudes de bartenders</h2><p class="small muted" style="margin:4px 0 12px">Personas que quieren trabajar en ' + esc(gcl ? gcl.name : "tu club") + '.</p><div class="list">' + pend.map(function (x) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.rut || "sin RUT") + " · " + esc(x.tel || "sin teléfono") + " · " + esc(x.email) + '</div></div><button type="button" class="btn sm confirmbtn" data-act="reqOk" data-v="' + esc(x.id) + '">Aprobar</button><button type="button" class="btn sm cancelbtn" data-act="reqNo" data-v="' + esc(x.id) + '">Rechazar</button></div>';
     }).join("") + "</div></div>" : "";
-    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th></th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
+    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>Nacimiento</th><th></th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
       return (p.role === q.role ? 0 : p.role === "barra" ? -1 : 1) || p.name.localeCompare(q.name);
     }).map(function (x) {
-      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td><td>" + (x.role === "barra" ? delBtn("team:" + x.id + ":" + gc, "Quitar") : "") + "</td></tr>";
+      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td><td class=\"num\">" + birthFmt(x.birth) + "</td><td>" + (x.role === "barra" ? delBtn("team:" + x.id + ":" + gc, "Quitar") : "") + "</td></tr>";
     }).join("") + "</tbody>";
   }
 
@@ -1776,7 +1777,7 @@ a.arow{text-decoration:none}
         var tm = state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).indexOf(ac.id) >= 0; }).sort(function (a3, b3) { return a3.role.localeCompare(b3.role) || a3.name.localeCompare(b3.name); });
         $("teamTitle").textContent = "Equipo de " + ac.name;
         $("teamList").innerHTML = tm.map(function (x) {
-          return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
+          return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + (x.birth ? " · Nac. " + birthFmt(x.birth) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra"; $("tmBirthHost").hidden = $("tm-role").value !== "barra";
@@ -1787,7 +1788,7 @@ a.arow{text-decoration:none}
         var tm = state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).indexOf(ac.id) >= 0; }).sort(function (a3, b3) { return a3.role.localeCompare(b3.role) || a3.name.localeCompare(b3.name); });
         $("teamTitle").textContent = "Equipo de " + ac.name;
         $("teamList").innerHTML = tm.map(function (x) {
-          return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
+          return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + (x.birth ? " · Nac. " + birthFmt(x.birth) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra"; $("tmBirthHost").hidden = $("tm-role").value !== "barra";
@@ -1819,16 +1820,16 @@ a.arow{text-decoration:none}
       var us = state.users.filter(function (x) { return (!state.usrRole || x.role === state.usrRole) && (!state.usrClub || uclubs(x).indexOf(state.usrClub) >= 0); })
         .sort(function (a2, b2) { return a2.role.localeCompare(b2.role) || a2.name.localeCompare(b2.name); });
       $("userCount").textContent = us.length + (us.length === 1 ? " cuenta" : " cuentas");
-      $("adminUsers").innerHTML = "<thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>RUT</th><th>Club</th><th>Pedidos</th><th></th></tr></thead><tbody>" + us.map(function (x) {
+      $("adminUsers").innerHTML = "<thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>RUT</th><th>Nacimiento</th><th>Club</th><th>Pedidos</th><th></th></tr></thead><tbody>" + us.map(function (x) {
         var staffRole = x.role === "barra" || x.role === "gerente", dl = uclubs(x);
         var dc = dl.length ? dl.map(function (id) { return esc(cname(id)); }).join(", ") : "—";
         var opts = state.clubs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === clubIdOf(x) ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
         var np = state.orders.filter(function (o) { return o.userId === x.id; }).length;
         var inp = function (f, lab, ph, ml) { return '<input class="uedit" data-uid="' + esc(x.id) + '" data-f="' + f + '" aria-label="' + lab + '" placeholder="' + ph + '"' + (ml ? ' maxlength="' + ml + '"' : "") + ' value="' + esc(x[f] || "") + '">'; };
         return "<tr><td>" + inp("name", "Nombre", "", 0) + "</td><td>" + inp("email", "Correo", "", 0) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td>" +
-          (staffRole ? inp("tel", "Teléfono", "+56 9 1234 5678", 16) : (x.tel ? esc(x.tel) : "—")) + "</td><td>" + (staffRole ? inp("rut", "RUT", "12.345.678-5", 12) : (x.rut ? esc(x.rut) : "—")) + "</td><td>" +
+          (staffRole ? inp("tel", "Teléfono", "+56 9 1234 5678", 16) : (x.tel ? esc(x.tel) : "—")) + "</td><td>" + (staffRole ? inp("rut", "RUT", "12.345.678-5", 12) : (x.rut ? esc(x.rut) : "—")) + "</td><td class=\"num\">" + birthFmt(x.birth) + "</td><td>" +
           (x.role === "gerente" && clubsOf(x).length === 1 ? '<select class="uedit" data-uid="' + esc(x.id) + '" data-f="clubId" aria-label="Club">' + opts + "</select>" : dc) + '</td><td class="num">' + (x.role === "cliente" ? np : "—") + "</td><td>" + (x.id === u.id ? "" : delBtn("user:" + x.id, "Eliminar")) + "</td></tr>";
-      }).join("") + (us.length ? "" : '<tr><td colspan="8" class="muted">No hay cuentas con ese filtro.</td></tr>') + "</tbody>";
+      }).join("") + (us.length ? "" : '<tr><td colspan="9" class="muted">No hay cuentas con ese filtro.</td></tr>') + "</tbody>";
     }
   }
   function renderAll() { renderPhone(); renderBar(); renderGerente(); renderAdmin(); }
