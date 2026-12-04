@@ -783,15 +783,23 @@ a.arow{text-decoration:none}
   function seedUsers() {
     return [
       { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", methods: [], pm: null },
-      { id: "u3", name: "Barra Nocte", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
-      { id: "u4", name: "Gerente Nocte", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
+      { id: "u3", name: "Sebastián Núñez", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
+      { id: "u4", name: "Andrea Salazar", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
       { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
     ].concat(!DEMO_QUICK ? [] : [
       { id: "u21", name: "Camila Rojas", email: "nocte.demo+camila@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u22", name: "Diego Soto", email: "nocte.demo+diego@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u23", name: "Valentina Muñoz", email: "nocte.demo+valentina@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u24", name: "Felipe Araya", email: "nocte.demo+felipe@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
-      { id: "u25", name: "Javiera Pizarro", email: "nocte.demo+javiera@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null }
+      { id: "u25", name: "Javiera Pizarro", email: "nocte.demo+javiera@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
+      { id: "u31", name: "Constanza Vera", email: "nocte.demo+constanza@example.com", role: "barra", rut: "12.222.222-2", tel: "+56 9 3333 3331", clubId: "c1" },
+      { id: "u32", name: "Matías Pérez", email: "nocte.demo+matias@example.com", role: "barra", rut: "13.333.333-3", tel: "+56 9 3333 3332", clubId: "c1" },
+      { id: "u33", name: "Javiera Soto", email: "nocte.demo+javiera.soto@example.com", role: "barra", rut: "14.444.444-4", tel: "+56 9 4444 4441", clubId: "c2" },
+      { id: "u34", name: "Tomás Herrera", email: "nocte.demo+tomas@example.com", role: "barra", rut: "15.555.555-5", tel: "+56 9 4444 4442", clubId: "c2" },
+      { id: "u35", name: "Nicolás Rivera", email: "nocte.demo+nicolas@example.com", role: "barra", rut: "16.666.666-6", tel: "+56 9 5555 5551", clubId: "c3" },
+      { id: "u36", name: "Francisca Díaz", email: "nocte.demo+francisca@example.com", role: "barra", rut: "17.777.777-7", tel: "+56 9 5555 5552", clubId: "c3" },
+      { id: "u41", name: "Rodrigo Fuentes", email: "nocte.demo+rodrigo@example.com", role: "gerente", tel: "+56 9 6666 6661", clubId: "c2" },
+      { id: "u42", name: "Daniela Contreras", email: "nocte.demo+daniela@example.com", role: "gerente", tel: "+56 9 6666 6662", clubId: "c3" }
     ]);
   }
   function seedOrders() {
@@ -809,7 +817,7 @@ a.arow{text-decoration:none}
       });
       var o = { code: codes[n] || genCode(n), clubId: cid, userId: uid || "u1", items: items, status: status, paidAt: now - minAgo * 60000, tobacco: tobacco, pmLabel: pm };
       if (tip) o.tip = tip;
-      if (status !== "pagado") { var t = now - (minAgo - 4) * 60000; o.redeemedAt = t; o.deliveredAt = t; o.redeemedBy = ["Barra Nocte", "Sebastián Núñez", "Constanza Vera", "Matías Pérez"][n % 4]; o.redeemedById = "u3"; }
+      if (status !== "pagado") { var t = now - (minAgo - 4) * 60000; o.redeemedAt = t; o.deliveredAt = t; var stf = ({ c1: [["u3", "Sebastián Núñez"], ["u31", "Constanza Vera"], ["u32", "Matías Pérez"]], c2: [["u33", "Javiera Soto"], ["u34", "Tomás Herrera"]], c3: [["u35", "Nicolás Rivera"], ["u36", "Francisca Díaz"]] })[cid] || [["u3", "Sebastián Núñez"]], sp = stf[n % stf.length]; o.redeemedBy = sp[1]; o.redeemedById = sp[0]; }
       n++; out.push(o);
     }
     mk("c1", [["piscola", 2]], "pagado", 3, 0, card);
