@@ -653,6 +653,7 @@ a.arow{text-decoration:none}
               <label>Nombre<input id="tm-name" required></label>
               <label>Correo<input id="tm-email" type="email" required></label>
               <label>Contraseña (mínimo 6 caracteres)<input id="tm-pass" type="password" required></label>
+              <div id="tmBirthHost"></div>
               <label id="tmRutWrap">RUT (formato 12.345.678-5)<input id="tm-rut" placeholder="12.345.678-5" maxlength="12" autocomplete="off"></label>
               <label>Teléfono (formato +56 9 1234 5678)<input id="tm-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off" required></label>
               <div id="teamMsg" aria-live="polite"></div>
@@ -696,6 +697,7 @@ a.arow{text-decoration:none}
             <label>Nombre<input id="st-name" placeholder="Nombre y apellido" required></label>
             <label>RUT (formato 12.345.678-5)<input id="st-rut" placeholder="12.345.678-5" maxlength="12" required></label>
             <label>Correo<input id="st-email" type="email" placeholder="correo@ejemplo.com" required></label>
+            <div id="stBirthHost"></div>
             <label>Teléfono (formato +56 9 1234 5678)<input id="st-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" required></label>
             <label>Contraseña temporal (mínimo 6 caracteres)<input id="st-pass" type="password" required></label>
             <div id="staffMsg" aria-live="polite"></div>
@@ -1590,7 +1592,13 @@ a.arow{text-decoration:none}
     return { n: os.length, v: v, t: os.length ? Math.round(v / os.length) : null, u: os.reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0), e: os.filter(function (o) { return o.status !== "pagado"; }).length,
       m: dn.length ? dn.reduce(function (s2, o) { return s2 + Math.max(0, o.deliveredAt - o.paidAt); }, 0) / dn.length / 60000 : null, c: Object.keys(os.reduce(function (a, o) { a[o.userId] = 1; return a; }, {})).length };
   }
+  function fillBirthHosts() {
+    var h1 = $("stBirthHost"), h2 = $("tmBirthHost");
+    if (h1 && !h1.firstChild) h1.innerHTML = bdateHtml("st-birth");
+    if (h2 && !h2.firstChild) h2.innerHTML = bdateHtml("tm-birth");
+  }
   function renderGerente() {
+    fillBirthHosts();
     var u = me(); if (!u || u.role !== "gerente") return;
     $("g-panel").setAttribute("aria-selected", state.gtab === "panel");
     $("g-equipo").setAttribute("aria-selected", state.gtab === "equipo");
@@ -1742,6 +1750,7 @@ a.arow{text-decoration:none}
   }
   function delBtn(key, label) { return '<button type="button" class="btn sm ghost danger" data-act="del" data-v="' + esc(key) + '">' + label + "</button>"; }
   function renderAdmin() {
+    fillBirthHosts();
     var u = me(); if (!u || u.role !== "admin") return;
     if (!clubById(state.adminClub)) state.adminClub = state.clubs[0] ? state.clubs[0].id : null;
     var t = state.atab || "discos";
@@ -1770,7 +1779,7 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
-        $("tmRutWrap").hidden = $("tm-role").value !== "barra";
+        $("tmRutWrap").hidden = $("tm-role").value !== "barra"; $("tmBirthHost").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
       $("teamCard").hidden = !ac;
@@ -1781,7 +1790,7 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
-        $("tmRutWrap").hidden = $("tm-role").value !== "barra";
+        $("tmRutWrap").hidden = $("tm-role").value !== "barra"; $("tmBirthHost").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
       renderCartas();
@@ -2041,7 +2050,7 @@ a.arow{text-decoration:none}
     if (f === "price") m.price = Math.max(0, Math.round(+e.target.value) || 0); else if (f === "name") { if (e.target.value.trim()) m.name = e.target.value.trim(); } else m[f] = e.target.value;
     saveClub(c);
   });
-  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") $("tmRutWrap").hidden = e.target.value !== "barra"; if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "rs-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
+  document.addEventListener("input", function (e) { if (e.target.id === "tm-role") { $("tmRutWrap").hidden = e.target.value !== "barra"; $("tmBirthHost").hidden = e.target.value !== "barra"; } if (e.target.id === "su-rut" || e.target.id === "st-rut" || e.target.id === "tm-rut" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "rut")) e.target.value = rutFmt(e.target.value); if (e.target.id === "su-tel" || e.target.id === "rs-tel" || e.target.id === "st-tel" || e.target.id === "tm-tel" || e.target.id === "cl-gtel" || e.target.id === "gr-tel" || (e.target.classList && e.target.classList.contains("uedit") && e.target.getAttribute("data-f") === "tel")) e.target.value = telFmt(e.target.value); if (e.target.id === "localQ") { state.localQ = e.target.value; var lu = me(), mine2 = clubsOf(lu), lo = state.clubs.filter(function (c) { return mine2.indexOf(c.id) < 0; }); $("localList").innerHTML = localItems(lu, lo); } });
   document.addEventListener("change", function (e) {
     if (e.target.id === "splitChk") { state.splitOnPay = e.target.checked; renderPhone(); }
     if (e.target.className === "unitpm") { state.unitPm[+e.target.getAttribute("data-unit")] = e.target.value; renderPhone(); }
@@ -2115,13 +2124,16 @@ a.arow{text-decoration:none}
       } else {
         if (!sn) { m.innerHTML = '<div class="msg">Escribe el nombre del bartender.</div>'; return; }
         if (emailTaken(se)) { m.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
+        var sbd = $("st-birth").value, sag = sbd ? ageOf(sbd) : -1;
+        if (sag < 0 || sag > 110) { m.innerHTML = '<div class="msg">Elige la fecha de nacimiento del bartender.</div>'; return; }
+        if (sag < 18) { m.innerHTML = '<div class="msg">El bartender debe ser mayor de 18 años.</div>'; return; }
         if (!telValid(stl)) { m.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
         if (spw.length < 6) { m.innerHTML = '<div class="msg">La contraseña debe tener al menos 6 caracteres.</div>'; return; }
-        var nb = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: sn, email: se, pass: spw, role: "barra", rut: sr2, tel: stl, clubId: gc2, clubIds: [gc2], requests: [] };
+        var nb = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: sn, email: se, pass: spw, role: "barra", rut: sr2, tel: stl, birth: $("st-birth").value, clubId: gc2, clubIds: [gc2], requests: [] };
         state.users.push(nb); saveUser(nb);
         m.innerHTML = '<div class="msg ok">Listo. ' + esc(sn) + " ya puede iniciar sesión como Barra con su correo y la contraseña temporal.</div>";
       }
-      e.target.reset(); renderGerente();
+      e.target.reset(); var bh = $("stBirthHost"); if (bh) bh.innerHTML = bdateHtml("st-birth"); renderGerente();
     } else if (id === "itemForm") {
       e.preventDefault();
       var ic = clubById(e.target.getAttribute("data-club")), ip = Math.round(+$("ni-price").value);
@@ -2150,10 +2162,14 @@ a.arow{text-decoration:none}
       if (tr === "barra") {
         if (!rutValid(trut)) { tmm.innerHTML = '<div class="msg">' + esc(RUT_MSG) + "</div>"; return; }
         tn.rut = trut;
+        var tbd = $("tm-birth").value, tag = tbd ? ageOf(tbd) : -1;
+        if (tag < 0 || tag > 110) { tmm.innerHTML = '<div class="msg">Elige la fecha de nacimiento del bartender.</div>'; return; }
+        if (tag < 18) { tmm.innerHTML = '<div class="msg">El bartender debe ser mayor de 18 años.</div>'; return; }
+        tn.birth = tbd;
       }
       if (!telValid(ttel)) { tmm.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
       tn.tel = ttel;
-      state.users.push(tn); saveUser(tn); state.addTeam = false; tmm.innerHTML = ""; e.target.reset(); renderAdmin();
+      state.users.push(tn); saveUser(tn); state.addTeam = false; tmm.innerHTML = ""; e.target.reset(); var bh2 = $("tmBirthHost"); if (bh2) bh2.innerHTML = bdateHtml("tm-birth"); renderAdmin();
     } else if (id === "redeemForm") {
       e.preventDefault(); scanCode($("codeInput").value);
     }
