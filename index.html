@@ -1521,9 +1521,9 @@ a.arow{text-decoration:none}
         '<div class="small muted"><span class="code" style="font-size:13px">' + esc(o.code) + "</span> · pedido a las " + hhmm(o.paidAt) + " · " + money(totalOf(o.items, o.clubId)) + (o.tobacco ? " · incluye tabaco" : "") + "</div>" + linesHtml(o.items, o.clubId) +
         '<div class="row wrap-row" style="gap:8px"><button class="btn sm ghost" data-act="scan" data-v="' + o.code + '">Escanear con la cámara</button><button class="btn sm ghost" data-act="copy" data-v="' + o.code + '">Copiar código</button>' + "</div></div>";
     };
-    var head = list.slice(0, 3), rest = list.slice(3), more = !!state.ordMore;
-    $("orderList").innerHTML = head.map(ordCard).join("") || '<p class="muted">Aún no hay pedidos.</p>';
-    if (rest.length) $("orderList").insertAdjacentHTML("beforeend", '<button type="button" class="ddb moreb" data-act="ordMore" aria-expanded="' + more + '"><span class="ddl">' + (more ? "Ocultar pedidos anteriores" : "Ver " + rest.length + (rest.length === 1 ? " pedido más" : " pedidos más")) + "</span>" + CHEV + "</button>" + (more ? '<div class="morelist">' + rest.map(ordCard).join("") + "</div>" : ""));
+    var head = list.filter(function (o) { return o.status === "pagado"; }), rest = list.filter(function (o) { return o.status !== "pagado"; }), more = !!state.ordMore;
+    $("orderList").innerHTML = head.map(ordCard).join("") || (rest.length ? '<p class="muted">No hay pedidos pendientes.</p>' : '<p class="muted">Aún no hay pedidos.</p>');
+    if (rest.length) $("orderList").insertAdjacentHTML("beforeend", '<button type="button" class="ddb moreb" data-act="ordMore" aria-expanded="' + more + '"><span class="ddl">' + (more ? "Ocultar pedidos entregados" : "Ver " + rest.length + (rest.length === 1 ? " pedido entregado" : " pedidos entregados")) + "</span>" + CHEV + "</button>" + (more ? '<div class="morelist">' + rest.map(ordCard).join("") + "</div>" : ""));
   }
 
   /* ---------- Gerente ---------- */
