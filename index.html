@@ -967,9 +967,8 @@ a.arow{text-decoration:none}
         '<label>Contraseña<input id="au-pass" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
         '<button class="btn glow" type="submit">Entrar</button><button type="button" class="btn ghost" data-auth="reset">¿Olvidaste tu contraseña?</button></form>' + quickHtml();
     } else {
-      form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
+      form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Crea tu cuenta de cliente para pedir y pagar desde el celular. Las cuentas de bartender y gerente las crean el gerente y el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
-        '<div class="field-l"><span class="fl">Soy</span><div class="tabs rolepick" role="radiogroup" aria-label="Tipo de cuenta" style="margin:6px 0 0"><button type="button" class="tab" role="radio" data-surole="cliente" aria-selected="true">Cliente<small>Pido y pago</small></button></div></div>' +
         '<div class="field-l" id="suClubWrap" hidden><span class="fl">Club donde trabajo</span><span class="small muted" style="display:block;margin-top:4px">El gerente del club debe aprobar tu solicitud antes de que puedas entregar pedidos.</span><div class="list" style="margin-top:6px">' + state.clubs.map(function (c, k) { return '<button type="button" class="item clubbtn" data-suclub="' + esc(c.id) + '" aria-pressed="' + (k === 0) + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + "</div></div></button>"; }).join("") + '</div></div>' +
         '<label>Nombre<input id="su-name" placeholder="Tu nombre" required></label>' +
         '<label id="suRutWrap" hidden>RUT (formato 12.345.678-5)<input id="su-rut" placeholder="12.345.678-5" maxlength="12" inputmode="text" autocomplete="off"></label>' +
