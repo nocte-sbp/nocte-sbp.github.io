@@ -540,9 +540,10 @@ a.arow{text-decoration:none}
 .moreb[aria-expanded="true"] svg{transform:rotate(180deg)}
 .morelist{margin-top:4px}
 #barPanel .spanel,#gerPanel .spanel{margin-top:22px}
-.hrbox .hrrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px}
+.hrbox .hrrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:360px}
+.hrbox .hrrow label{min-width:0}
 .hrbox .hrrow label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.hrbox input[type=time]{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:18px;font-weight:700;letter-spacing:.02em;color-scheme:dark;cursor:pointer}
+.hrbox input[type=time]{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-width:0;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:16px;font-weight:700;letter-spacing:.02em;color-scheme:dark;cursor:pointer}
 .hrbox input[type=time]:hover,.hrbox input[type=time]:focus-visible{border-color:var(--accent);outline:none}
 .hrbox input[type=time]::-webkit-calendar-picker-indicator{opacity:.7;cursor:pointer}
 </style>
@@ -637,7 +638,6 @@ a.arow{text-decoration:none}
           <div class="row between wrap-row" style="margin-bottom:10px"><h2 style="margin:0" id="teamTitle">Equipo</h2><button type="button" class="btn sm" id="addTeamBtn" data-act="addTeamToggle">+ Agregar al equipo</button></div>
           <div class="list" id="teamList"></div>
           <div id="teamAddBox" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
-            <div id="mgrAssign"></div>
             <h3 style="margin:0 0 12px">Nueva persona</h3>
             <form class="form" id="teamForm" autocomplete="off" style="max-width:420px">
               <label>Rol<select id="tm-role"><option value="barra">Barra</option><option value="gerente">Gerente</option></select></label>
@@ -882,7 +882,7 @@ a.arow{text-decoration:none}
   function userById(id) { return state.users.filter(function (u) { return u.id === id; })[0]; }
   function clubById(id) { return state.clubs.filter(function (c) { return c.id === id; })[0]; }
   function clubIdOf(x) { return (x && x.clubId) || "c1"; }
-  function clubsOf(u) { return (u && Array.isArray(u.clubIds) && (u.clubIds.length || u.role === "barra")) ? u.clubIds : [clubIdOf(u)]; }
+  function clubsOf(u) { if (u && u.role === "gerente") return [clubIdOf(u)]; return (u && Array.isArray(u.clubIds) && (u.clubIds.length || u.role === "barra")) ? u.clubIds : [clubIdOf(u)]; }
   function actClub(u) { return (u && (u.role === "barra" || u.role === "gerente") && state.barClub && clubsOf(u).indexOf(state.barClub) >= 0) ? state.barClub : clubIdOf(u); }
   function menuOf(id) { var c = clubById(id || "c1"); return c && c.menu ? c.menu : DEFAULT_MENU; }
   function lineOf(i, clubId) {
@@ -1456,10 +1456,10 @@ a.arow{text-decoration:none}
     if (!state.barMenu) return;
     var mine = clubsOf(u), ac = actClub(u), others = state.clubs.filter(function (c) { return mine.indexOf(c.id) < 0; });
     var keepQ = document.activeElement && document.activeElement.id === "localQ" ? document.activeElement.selectionStart : null;
-    p.innerHTML = acctHtml(u) + '<h3 style="margin:24px 0 6px">Mis clubes</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo ' + (px === "ger" ? "los datos" : "los pedidos") + ' de ese club.</p><div class="list">' + mine.map(function (id) {
+    p.innerHTML = acctHtml(u) + (px === "ger" ? '<h3 style="margin:24px 0 6px">Mi club</h3><p class="small muted" style="margin:0 0 10px">Tu cuenta está asociada a este club y solo ves sus datos. Si necesitas cambiarlo, el administrador lo hace por ti.</p>' : '<h3 style="margin:24px 0 6px">Mis clubes</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo los pedidos de ese club.</p>') + '<div class="list">' + mine.map(function (id) {
       var c = clubById(id); if (!c) return "";
       return '<div class="row between wrap-row item' + (id === ac ? " here" : "") + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div>' +
-        (id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
+        (px === "ger" ? "" : id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
         (mine.length > 1 && px !== "ger" ? '<button type="button" class="btn sm ghost danger" data-act="barDel" data-v="' + esc(id) + '">Quitar</button>' : "") + "</div>";
     }).join("") + "</div>" + (others.length && px !== "ger" ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar local") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div><button type="button" class="btn sm ghost" data-act="barAdd" data-v="' + esc(c.id) + '">Agregar</button></div>';
@@ -1727,8 +1727,6 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
-        var avail = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(ac.id) < 0; });
-        $("mgrAssign").innerHTML = avail.length ? '<h3 style="margin:0 0 6px">Asignar un gerente que ya existe</h3><p class="small muted" style="margin:0 0 10px">Solo tú puedes sumar un club a un gerente. Él verá únicamente los clubes que tú le asignes.</p><div class="list" style="margin-bottom:18px">' + avail.map(function (x) { return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.email) + '</div></div><button type="button" class="btn sm ghost" data-act="mgrAdd" data-v="' + esc(x.id) + '">Asignar a este club</button></div>'; }).join("") + "</div>" : "";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
@@ -1740,8 +1738,6 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
-        var avail = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(ac.id) < 0; });
-        $("mgrAssign").innerHTML = avail.length ? '<h3 style="margin:0 0 6px">Asignar un gerente que ya existe</h3><p class="small muted" style="margin:0 0 10px">Solo tú puedes sumar un club a un gerente. Él verá únicamente los clubes que tú le asignes.</p><div class="list" style="margin-bottom:18px">' + avail.map(function (x) { return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.email) + '</div></div><button type="button" class="btn sm ghost" data-act="mgrAdd" data-v="' + esc(x.id) + '">Asignar a este club</button></div>'; }).join("") + "</div>" : "";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
@@ -1891,10 +1887,6 @@ a.arow{text-decoration:none}
     else if (act === "camClose") { camStop(); }
     else if (act === "split") { state.currentCodes = splitOrder(state.currentCodes[0]); renderPhone(); }
     else if (act === "pmPick") { state.pmView = "pick"; renderPhone(); }
-    else if (act === "mgrAdd") {
-      var mg = userById(v), mc = state.adminClub;
-      if (me() && me().role === "admin" && mg && mg.role === "gerente" && mc && clubsOf(mg).indexOf(mc) < 0) { mg.clubIds = clubsOf(mg).concat([mc]); saveUser(mg); renderAll(); }
-    }
     else if (act === "ordMore") { state.ordMore = !state.ordMore; renderAll(); }
     else if (act === "ordOpen") { state.ordModal = true; state.ordClub = ""; renderPhone(); }
     else if (act === "ordClub") { state.ordClub = v || ""; renderPhone(); }
