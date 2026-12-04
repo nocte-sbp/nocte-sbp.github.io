@@ -549,6 +549,8 @@ a.arow{text-decoration:none}
 .vipbox input[data-vip]{display:block;width:100%!important;max-width:260px!important;box-sizing:border-box;margin-top:2px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:16px;font-weight:700;color-scheme:dark}
 .vipbox input[data-vip]::placeholder{color:var(--muted);font-weight:400}
 .vipbox input[data-vip]:hover,.vipbox input[data-vip]:focus-visible{border-color:rgba(255,196,87,.7);outline:none}
+.linkbtn{display:block;margin:2px auto 0;padding:8px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(162,159,189,.35);text-underline-offset:4px;transition:color .2s,text-decoration-color .2s}
+.linkbtn:hover,.linkbtn:focus-visible{color:#5ce1e6;text-decoration-color:rgba(92,225,230,.6);outline:none}
 </style>
 </head>
 <body>
@@ -960,12 +962,12 @@ a.arow{text-decoration:none}
         '<label>Fecha de nacimiento<input id="rs-birth" type="date" required></label>' +
         '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
         '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
-        '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="btn ghost" data-auth="login">Volver a entrar</button></form>';
+        '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
     } else if (login) {
       form = '<h2 class="gh">Bienvenido</h2><p class="gs">Entra con tu cuenta para ver tu vista.</p>' +
         '<form class="form" id="loginForm" autocomplete="off"><label>Correo<input id="au-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña<input id="au-pass" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
-        '<button class="btn glow" type="submit">Entrar</button><button type="button" class="btn ghost" data-auth="reset">¿Olvidaste tu contraseña?</button></form>' + quickHtml();
+        '<button class="btn glow" type="submit">Entrar</button><button type="button" class="linkbtn" data-auth="reset">¿Olvidaste tu contraseña?</button></form>' + quickHtml();
     } else {
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Crea tu cuenta de cliente para pedir y pagar desde el celular. Las cuentas de bartender y gerente las crean el gerente y el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
