@@ -984,9 +984,9 @@ a.arow{text-decoration:none}
           '<form class="form" id="resetPhone" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" autocomplete="off" required></label><div id="authMsg" aria-live="polite"></div>' +
           '<button class="btn glow" type="submit">Enviar código</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
       } else if (rst.step === 2) {
-        form = '<h2 class="gh">Ingresa el código</h2><p class="gs">Si el correo está registrado, te enviamos un código de 4 dígitos. Revisa tu bandeja de entrada y el spam. Vence en 5 minutos.</p>' +
+        form = '<h2 class="gh">Ingresa el código</h2><p class="gs">Te enviamos un código de 6 dígitos. Revisa tu bandeja de entrada y el spam. Vence en 5 minutos.</p>' +
           (DEMO_QUICK && rst.code ? '<div class="msg ok" style="margin-bottom:10px">Modo demo, tu código es <b>' + rst.code + '</b>. Con el servicio real llegará a tu correo.</div>' : "") +
-          '<form class="form" id="resetCode" autocomplete="off"><label>Código del correo<input id="rs-code" maxlength="4" inputmode="numeric" autocomplete="one-time-code" required></label><div id="authMsg" aria-live="polite"></div>' +
+          '<form class="form" id="resetCode" autocomplete="off"><label>Código del correo<input id="rs-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required></label><div id="authMsg" aria-live="polite"></div>' +
           '<button class="btn glow" type="submit">Aceptar</button><button type="button" class="linkbtn" data-act="resetBack">Cambiar correo</button></form>';
       } else {
         form = '<h2 class="gh">Nueva contraseña</h2><p class="gs">Elige una contraseña nueva y repítela para confirmar.</p>' +
@@ -2098,7 +2098,8 @@ a.arow{text-decoration:none}
       var pt = $("rs-email").value.trim().toLowerCase();
       if (pt.indexOf("@") < 1) { authMsg("Escribe un correo válido."); return; }
       var pu = state.users.filter(function (x) { return x.role === "cliente" && x.email.toLowerCase() === pt; })[0];
-      var pcode = String(Math.floor(1000 + Math.random() * 9000));
+      var pcode = String(Math.floor(100000 + Math.random() * 900000));
+      if (!pu) { authMsg("Este correo no está registrado."); return; }
       /* Con servidor real: aquí se pide el envío del correo. El código nunca se guarda ni se muestra en el cliente. */
       state.reset = { step: 2, uid: pu ? pu.id : null, code: pu ? pcode : null, exp: Date.now() + 5 * 60000, tries: 0 };
       var pg = document.querySelector("#auth .glass"); if (pg) pg.innerHTML = authGlass("left"); else renderAuth();
@@ -2108,6 +2109,7 @@ a.arow{text-decoration:none}
       if (!rs || !rs.uid || !rs.code) { authMsg("El código no es válido."); return; }
       if (Date.now() > rs.exp) { authMsg("El código venció. Vuelve atrás y pide uno nuevo."); return; }
       if (rs.tries >= 5) { authMsg("Demasiados intentos. Vuelve atrás y pide un código nuevo."); return; }
+      if (!/^[0-9]{6}$/.test(cv)) { authMsg("El código tiene 6 dígitos."); return; }
       if (cv !== rs.code) { rs.tries++; authMsg("El código no es válido."); return; }
       rs.step = 3; rs.ok = true;
       var cg = document.querySelector("#auth .glass"); if (cg) cg.innerHTML = authGlass("left"); else renderAuth();
