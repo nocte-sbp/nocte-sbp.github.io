@@ -557,6 +557,8 @@ a.arow{text-decoration:none}
 .bdate .ddm::-webkit-scrollbar{width:8px}.bdate .ddm::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
 #teamTable .btn.danger,#teamList .btn.danger{color:#ff8585;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08)}
 #teamTable .btn.danger:hover,#teamList .btn.danger:hover{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.6)}
+.hrt{display:flex;align-items:center;gap:6px}.hrt .dd{flex:1;min-width:0}.hrt .hrsep{font-weight:700;color:var(--muted)}.hrt .ddb{padding:13px 12px;border-radius:12px;background:rgba(0,0,0,.3);font-weight:600}.hrt .ddm{top:auto;bottom:calc(100% + 6px);min-width:0;max-height:220px;overflow-y:auto;overscroll-behavior:contain}.hrbox .hrcol{min-width:0}.hrbox .hrcol .fl{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hrt .ddb{justify-content:center;padding:13px 6px;font-size:15px}.hrt .ddb svg{display:none}.hrbox .hrrow{max-width:none}
 </style>
 </head>
 <body>
@@ -758,7 +760,7 @@ a.arow{text-decoration:none}
 
   var clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
   function money(n) { return clp.format(n); }
-  function hhmm(ts) { return new Date(ts).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }); }
+  function hhmm(ts) { var d = new Date(ts); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function ageOf(birth) {
@@ -1598,9 +1600,17 @@ a.arow{text-decoration:none}
   function hrMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function clubHours(cid) { var c = clubById(cid) || {}, o = hrMin(c.open), x = hrMin(c.close); return { open: o == null ? "22:00" : c.open, close: x == null ? "06:00" : c.close }; }
   function nightKey(ts, cid) { var h = clubHours(cid), o = hrMin(h.open), x = hrMin(h.close), d = new Date(ts - (x <= o ? x : 0) * 60000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function hrTime(k, val) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(val || "") || [0, "22", "00"], H = ("0" + (+m[1])).slice(-2), M = m[2], i, hs = "", ms = "";
+    var opt = function (v) { return '<button type="button" class="ddo" role="option" data-act="ddPick" data-v="' + v + '" aria-selected="false">' + v + "</button>"; };
+    for (i = 0; i < 24; i++) hs += opt(("0" + i).slice(-2));
+    for (i = 0; i < 60; i += 5) ms += opt(("0" + i).slice(-2));
+    var one = function (p, lab, v, items) { return '<div class="dd" data-hp="' + p + '"><input type="hidden" data-hpv="' + p + '" value="' + v + '"><button type="button" class="ddb" data-act="dd" aria-haspopup="listbox" aria-label="' + lab + '"><span class="ddl">' + v + "</span>" + CHEV + '</button><div class="ddm" role="listbox" hidden>' + items + "</div></div>"; };
+    return '<div class="hrt" data-hrk="' + k + '">' + one("h", "Hora", H, hs) + '<span class="hrsep">:</span>' + one("m", "Minutos", M, ms) + "</div>";
+  }
   function hrBox(cid) {
     var hh = clubHours(cid), c = { id: cid };
-    return '<div class="vipbox hrbox" data-club="' + esc(cid) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario. Las 12 de la noche son las 00:00.</span><div class="hrrow"><label>Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra"></label><label>Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra"></label></div></div>';
+    return '<div class="vipbox hrbox" data-club="' + esc(cid) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario. Usa formato de 24 horas, las 12 de la noche son las 00:00.</span><div class="hrrow"><div class="hrcol"><span class="fl">Abre</span>' + hrTime("open", hh.open) + '</div><div class="hrcol"><span class="fl">Cierra</span>' + hrTime("close", hh.close) + '</div></div></div>';
   }
   function hoursLabel(cid) { var h = clubHours(cid); return h.open + " a " + h.close; }
   function nightStats(os) {
@@ -1901,6 +1911,12 @@ a.arow{text-decoration:none}
         var hi = ddw.querySelector("input[type=hidden]"); if (hi) hi.value = v;
         ddw.querySelector(".ddl").innerHTML = b.innerHTML; ddw.querySelector(".ddm").hidden = true;
         Array.prototype.forEach.call(ddw.querySelectorAll(".ddo"), function (x) { x.setAttribute("aria-selected", x === b); });
+        var hw = ddw.closest(".hrt");
+        if (hw) {
+          var hcl = clubById(hw.closest("[data-club]").getAttribute("data-club"));
+          if (hcl) { hcl[hw.getAttribute("data-hrk")] = hw.querySelector('[data-hpv="h"]').value + ":" + hw.querySelector('[data-hpv="m"]').value; saveClub(hcl); renderAll(); }
+          return;
+        }
         var bw = ddw.closest(".bdate");
         if (bw) {
           var gv = function (k) { var e2 = bw.querySelector('[data-bdv="' + k + '"]'); return e2 ? +e2.value : 0; }, dd2 = gv("d"), mm2 = gv("m"), yy2 = gv("y"), full = bw.querySelector('input[type=hidden][id]');
