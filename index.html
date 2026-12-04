@@ -2222,6 +2222,9 @@ a.arow{text-decoration:none}
     if (isU && f === "rut" && !rutValid(v)) return;
     clearTimeout(autoT); autoT = setTimeout(function () { t.dispatchEvent(new Event("change", { bubbles: true })); }, 350);
   });
+  /* Mensaje corto cuando el correo no tiene formato válido */
+  document.addEventListener("invalid", function (e) { var t = e.target; if (t && t.type === "email" && t.validity && t.validity.typeMismatch) t.setCustomValidity("Correo no válido"); }, true);
+  document.addEventListener("input", function (e) { if (e.target && e.target.type === "email") e.target.setCustomValidity(""); }, true);
   $("logout").addEventListener("click", function () { doLogout($("logout")); });
 
   showApp();
