@@ -551,6 +551,10 @@ a.arow{text-decoration:none}
 .vipbox input[data-vip]:hover,.vipbox input[data-vip]:focus-visible{border-color:rgba(255,196,87,.7);outline:none}
 .linkbtn{display:block;margin:2px auto 0;padding:8px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(162,159,189,.35);text-underline-offset:4px;transition:color .2s,text-decoration-color .2s}
 .linkbtn:hover,.linkbtn:focus-visible{color:#5ce1e6;text-decoration-color:rgba(92,225,230,.6);outline:none}
+.bdate{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.bdate .ddb{padding:13px 12px;border-radius:12px;background:rgba(0,0,0,.3);font-weight:600}
+.bdate .ddm{top:auto;bottom:calc(100% + 6px);min-width:0;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+.bdate .ddm::-webkit-scrollbar{width:8px}.bdate .ddm::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
 </style>
 </head>
 <body>
@@ -951,6 +955,17 @@ a.arow{text-decoration:none}
     var ids = [["u1", "Cliente"], ["u3", "Barra"], ["u4", "Gerente"], ["u7", "Admin"]];
     return '<div class="quick"><div class="quick-t">Acceso rápido (prueba)</div><div class="quick-g">' + ids.filter(function (x) { return userById(x[0]); }).map(function (x) { return '<button type="button" class="qbtn" data-act="pickAcct" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div></div>";
   }
+  /* fecha de nacimiento con listas desplegables propias (el calendario del navegador no se puede estilizar) */
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  function bdateHtml(id) {
+    var y0 = new Date().getFullYear(), opt = function (k, v, t) { return '<button type="button" class="ddo" role="option" data-act="ddPick" data-v="' + v + '" aria-selected="false">' + t + "</button>"; };
+    var one = function (k, label, items) { return '<div class="dd" data-bd="' + k + '"><input type="hidden" data-bdv="' + k + '" value=""><button type="button" class="ddb" data-act="dd" aria-haspopup="listbox" aria-label="' + label + '"><span class="ddl">' + label + "</span>" + CHEV + '</button><div class="ddm" role="listbox" hidden>' + items.join("") + "</div></div>"; };
+    var days = [], months = [], years = [], i;
+    for (i = 1; i <= 31; i++) days.push(opt("d", i, i));
+    for (i = 0; i < 12; i++) months.push(opt("m", i + 1, MESES[i].charAt(0).toUpperCase() + MESES[i].slice(1)));
+    for (i = y0 - 16; i >= y0 - 100; i--) years.push(opt("y", i, i));
+    return '<div class="field-l"><span class="fl">Fecha de nacimiento</span><div class="bdate" style="margin-top:6px"><input type="hidden" id="' + id + '" value="">' + one("d", "Día", days) + one("m", "Mes", months) + one("y", "Año", years) + "</div></div>";
+  }
   function authGlass(dir) {
     var login = state.authMode === "login", reset = state.authMode === "reset", form;
     var tabs = '<div class="auth-tabs" role="tablist">' +
@@ -959,7 +974,7 @@ a.arow{text-decoration:none}
     if (reset) {
       form = '<h2 class="gh">Cambia tu contraseña</h2><p class="gs">Para clientes. Confirma tu correo y tu fecha de nacimiento, y elige una contraseña nueva. Si eres bartender o gerente, pídele el cambio a tu gerente o al administrador.</p>' +
         '<form class="form" id="resetForm" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" required></label>' +
-        '<label>Fecha de nacimiento<input id="rs-birth" type="date" required></label>' +
+        bdateHtml("rs-birth") +
         '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
         '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
         '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="linkbtn" data-auth="login">Volver a entrar</button></form>';
@@ -977,7 +992,7 @@ a.arow{text-decoration:none}
         '<label id="suTelWrap" hidden>Teléfono (formato +56 9 1234 5678)<input id="su-tel" placeholder="+56 9 1234 5678" maxlength="16" inputmode="tel" autocomplete="off"></label>' +
         '<label>Correo<input id="su-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña (mínimo 6 caracteres)<input id="su-pass" type="password" placeholder="••••••" required></label>' +
-        '<label>Fecha de nacimiento<input id="su-birth" type="date" required></label>' +
+        bdateHtml("su-birth") +
         '<div id="authMsg" aria-live="polite"></div><button class="btn glow" type="submit">Crear cuenta y entrar</button></form>';
     }
     return tabs + '<div class="pane' + (dir ? " slide-" + dir : "") + '">' + form + "</div>";
@@ -1858,6 +1873,12 @@ a.arow{text-decoration:none}
         var hi = ddw.querySelector("input[type=hidden]"); if (hi) hi.value = v;
         ddw.querySelector(".ddl").innerHTML = b.innerHTML; ddw.querySelector(".ddm").hidden = true;
         Array.prototype.forEach.call(ddw.querySelectorAll(".ddo"), function (x) { x.setAttribute("aria-selected", x === b); });
+        var bw = ddw.closest(".bdate");
+        if (bw) {
+          var gv = function (k) { var e2 = bw.querySelector('[data-bdv="' + k + '"]'); return e2 ? +e2.value : 0; }, dd2 = gv("d"), mm2 = gv("m"), yy2 = gv("y"), full = bw.querySelector('input[type=hidden][id]');
+          var dt = new Date(yy2, mm2 - 1, dd2);
+          full.value = dd2 && mm2 && yy2 && dt.getFullYear() === yy2 && dt.getMonth() === mm2 - 1 && dt.getDate() === dd2 ? yy2 + "-" + ("0" + mm2).slice(-2) + "-" + ("0" + dd2).slice(-2) : "";
+        }
       }
     }
     else if (act === "cartaCat") { state.cartaCat = v; renderCartas(); }
