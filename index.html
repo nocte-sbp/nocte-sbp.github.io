@@ -950,15 +950,22 @@ a.arow{text-decoration:none}
     return '<div class="quick"><div class="quick-t">Acceso rápido (prueba)</div><div class="quick-g">' + ids.filter(function (x) { return userById(x[0]); }).map(function (x) { return '<button type="button" class="qbtn" data-act="pickAcct" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div></div>";
   }
   function authGlass(dir) {
-    var login = state.authMode === "login", form;
+    var login = state.authMode === "login", reset = state.authMode === "reset", form;
     var tabs = '<div class="auth-tabs" role="tablist">' +
-      '<button type="button" role="tab" data-auth="login" aria-selected="' + login + '">Entrar</button>' +
-      '<button type="button" role="tab" data-auth="signup" aria-selected="' + !login + '">Registrarme</button></div>';
-    if (login) {
+      '<button type="button" role="tab" data-auth="login" aria-selected="' + (login || reset) + '">Entrar</button>' +
+      '<button type="button" role="tab" data-auth="signup" aria-selected="' + (!login && !reset) + '">Registrarme</button></div>';
+    if (reset) {
+      form = '<h2 class="gh">Cambia tu contraseña</h2><p class="gs">Para clientes. Confirma tu correo y tu fecha de nacimiento, y elige una contraseña nueva. Si eres bartender o gerente, pídele el cambio a tu gerente o al administrador.</p>' +
+        '<form class="form" id="resetForm" autocomplete="off"><label>Correo<input id="rs-email" type="email" placeholder="tu@correo.cl" required></label>' +
+        '<label>Fecha de nacimiento<input id="rs-birth" type="date" required></label>' +
+        '<label>Contraseña nueva (mínimo 6 caracteres)<input id="rs-pass" type="password" placeholder="••••••" required></label>' +
+        '<label>Repite la contraseña nueva<input id="rs-pass2" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
+        '<button class="btn glow" type="submit">Guardar contraseña</button><button type="button" class="btn ghost" data-auth="login">Volver a entrar</button></form>';
+    } else if (login) {
       form = '<h2 class="gh">Bienvenido</h2><p class="gs">Entra con tu cuenta para ver tu vista.</p>' +
         '<form class="form" id="loginForm" autocomplete="off"><label>Correo<input id="au-email" type="email" placeholder="tu@correo.cl" required></label>' +
         '<label>Contraseña<input id="au-pass" type="password" placeholder="••••••" required></label><div id="authMsg" aria-live="polite"></div>' +
-        '<button class="btn glow" type="submit">Entrar</button></form>' + quickHtml();
+        '<button class="btn glow" type="submit">Entrar</button><button type="button" class="btn ghost" data-auth="reset">¿Olvidaste tu contraseña?</button></form>' + quickHtml();
     } else {
       form = '<h2 class="gh">Crea tu cuenta</h2><p class="gs">Elige cómo vas a usar Nocte. Las cuentas de gerente las crea el administrador.</p>' +
         '<form class="form" id="signupForm" autocomplete="off"><input type="hidden" id="su-role" value="cliente"><input type="hidden" id="su-club" value="' + esc(state.clubs[0] ? state.clubs[0].id : "") + '">' +
@@ -2038,6 +2045,19 @@ a.arow{text-decoration:none}
           }).join("") + "</div></div>";
         }
       }, fail);
+    } else if (id === "resetForm") {
+      e.preventDefault();
+      var rem = $("rs-email").value.trim().toLowerCase(), rb = $("rs-birth").value, rp = $("rs-pass").value, rp2 = $("rs-pass2").value;
+      if (rp.length < 6) { authMsg("La contraseña nueva debe tener al menos 6 caracteres."); return; }
+      if (rp !== rp2) { authMsg("Las contraseñas no coinciden."); return; }
+      var ru = state.users.filter(function (x) { return x.role === "cliente" && x.email.toLowerCase() === rem && x.birth && x.birth === rb; })[0];
+      if (!ru) { authMsg("Los datos no coinciden con ninguna cuenta de cliente. Revisa tu correo y tu fecha de nacimiento."); return; }
+      sha256Hex("nocte:" + rem + ":" + rp).then(function (hx) {
+        ru.ph = hx; delete ru.pass; saveUser(ru);
+        state.authMode = "login"; var g = document.querySelector("#auth .glass"); if (g) g.innerHTML = authGlass("right"); else renderAuth();
+        var li = $("au-email"); if (li) li.value = rem;
+        var bx = $("authMsg"); if (bx) bx.innerHTML = '<div class="msg ok">Listo, cambiaste tu contraseña. Ya puedes entrar con la nueva.</div>';
+      });
     } else if (id === "signupForm") {
       e.preventDefault();
       var name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value, birth = $("su-birth").value;
