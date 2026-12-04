@@ -1450,7 +1450,7 @@ a.arow{text-decoration:none}
     if (!state.barMenu) return;
     var mine = clubsOf(u), ac = actClub(u), others = state.clubs.filter(function (c) { return mine.indexOf(c.id) < 0; });
     var keepQ = document.activeElement && document.activeElement.id === "localQ" ? document.activeElement.selectionStart : null;
-    p.innerHTML = acctHtml(u) + '<h3 style="margin:0 0 6px">Mis clubes</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo ' + (px === "ger" ? "los datos" : "los pedidos") + ' de ese club.</p><div class="list">' + mine.map(function (id) {
+    p.innerHTML = acctHtml(u) + '<h3 style="margin:24px 0 6px">Mis clubes</h3><p class="small muted" style="margin:0 0 10px">Elige en cuál estás trabajando ahora. Verás solo ' + (px === "ger" ? "los datos" : "los pedidos") + ' de ese club.</p><div class="list">' + mine.map(function (id) {
       var c = clubById(id); if (!c) return "";
       return '<div class="row between wrap-row item' + (id === ac ? " here" : "") + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div>' +
         (id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
