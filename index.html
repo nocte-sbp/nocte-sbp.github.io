@@ -633,7 +633,7 @@ a.arow{text-decoration:none}
           <form class="form" id="clubForm" autocomplete="off" style="max-width:420px">
             <label>Nombre del club<input id="cl-name" required></label>
             <label>Dirección o barrio<input id="cl-addr" required></label>
-            <label>Pasarela de pagos que usa el local<select id="cl-gw" required><option value="" disabled selected>Elige una pasarela</option><option>Webpay Plus (Transbank)</option><option>Mercado Pago</option><option>Flow</option><option>Khipu</option><option>Getnet</option><option>Otra</option></select></label>
+            <label>Pasarela de pagos que usa el club<select id="cl-gw" required><option value="" disabled selected>Elige una pasarela</option><option>Webpay Plus (Transbank)</option><option>Mercado Pago</option><option>Flow</option><option>Khipu</option><option>Getnet</option><option>Otra</option></select></label>
             <label id="cl-gw2-l" hidden>¿Cuál?<input id="cl-gw2" placeholder="Nombre de la pasarela"></label>
             <label>Nombre del gerente<input id="cl-gname" required></label>
             <label>Correo del gerente<input id="cl-gemail" type="email" required></label>
@@ -687,7 +687,7 @@ a.arow{text-decoration:none}
       <div id="gv-equipo" class="stack" hidden>
         <div id="reqBox"></div>
         <div class="card">
-          <h2>Equipo del local</h2>
+          <h2>Equipo del club</h2>
           <div class="scroll-x"><table class="table" id="teamTable"></table></div>
         </div>
         <div class="card">
@@ -1206,7 +1206,7 @@ a.arow{text-decoration:none}
     var h = '<h3 class="ph">Ajustes</h3><section class="spanel"><h4 class="sh">Cuenta</h4>' +
       '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
       '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + '</section>' +
-      '<section class="spanel"><h4 class="sh">Club</h4>' + (clubById(state.clubId) ? '<div class="curclub"><span class="cc-ic">' + AR_IC.pin + '</span><div class="grow"><div class="cc-l">Estás en</div><div class="cc-n">' + esc(clubById(state.clubId).name) + '</div>' + (clubById(state.clubId).addr ? '<div class="cc-a">' + esc(clubById(state.clubId).addr) + '</div>' : '') + '</div><span class="cc-live">Activo</span></div>' : '') + arow("clubs", "pin", "Cambiar de club", "Elige otro local") + '</section>' +
+      '<section class="spanel"><h4 class="sh">Club</h4>' + (clubById(state.clubId) ? '<div class="curclub"><span class="cc-ic">' + AR_IC.pin + '</span><div class="grow"><div class="cc-l">Estás en</div><div class="cc-n">' + esc(clubById(state.clubId).name) + '</div>' + (clubById(state.clubId).addr ? '<div class="cc-a">' + esc(clubById(state.clubId).addr) + '</div>' : '') + '</div><span class="cc-live">Activo</span></div>' : '') + arow("clubs", "pin", "Cambiar de club", "Elige otro club") + '</section>' +
       myOrdersHtml(u) +
       '<section class="spanel"><h4 class="sh">Medios de pago</h4>';
     if (!u.methods.length) h += '<p class="small muted" style="margin:0">Aún no tienes medios de pago. Agrega uno y podrás pagar con un toque.</p>';
@@ -1468,7 +1468,7 @@ a.arow{text-decoration:none}
   function localItems(u, others) {
     var q = (state.localQ || "").trim().toLowerCase();
     var list = others.filter(function (c) { return !q || (c.name + " " + (c.addr || "")).toLowerCase().indexOf(q) >= 0; });
-    if (!list.length) return '<p class="small muted" style="margin:6px 0">No hay locales que coincidan con tu búsqueda.</p>';
+    if (!list.length) return '<p class="small muted" style="margin:6px 0">No hay clubes que coincidan con tu búsqueda.</p>';
     return list.map(function (c) {
       var r = reqOf(u, c.id), g = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(c.id) >= 0; }).map(function (x) { return x.name; }).join(", ");
       var st = r && r.status === "pendiente" ? '<span class="pill pagado">Solicitud enviada</span><button type="button" class="btn sm ghost" data-act="barReqCancel" data-v="' + esc(c.id) + '">Cancelar</button>'
@@ -1477,8 +1477,8 @@ a.arow{text-decoration:none}
     }).join("");
   }
   function addLocalHtml(u, others) {
-    return '<p class="small muted" style="margin:12px 0 8px">Postula a otro local. La solicitud le llega al gerente con tus datos y, si la aprueba, el local se suma a tus clubes.</p>' +
-      '<input id="localQ" class="searchbox" type="search" placeholder="Buscar local por nombre o barrio" aria-label="Buscar local" autocomplete="off" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>";
+    return '<p class="small muted" style="margin:12px 0 8px">Postula a otro club. La solicitud le llega al gerente con tus datos y, si la aprueba, el club se suma a tus clubes.</p>' +
+      '<input id="localQ" class="searchbox" type="search" placeholder="Buscar club por nombre o barrio" aria-label="Buscar club" autocomplete="off" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>";
   }
   function renderBarMenu(u) {
     var px = u.role === "gerente" ? "ger" : "bar";
@@ -1502,7 +1502,7 @@ a.arow{text-decoration:none}
       return '<div class="row between wrap-row item' + (id === ac ? " here" : "") + '"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div>' +
         (px === "ger" ? "" : id === ac ? '<span class="pill pagado">Actualmente trabajando aquí</span>' : '<button type="button" class="btn sm" data-act="barClub" data-v="' + esc(id) + '">Trabajar aquí</button>') +
         (mine.length > 1 && px !== "ger" ? '<button type="button" class="btn sm ghost danger" data-act="barDel" data-v="' + esc(id) + '">Quitar</button>' : "") + "</div>";
-    }).join("") + "</div>" + (others.length && px !== "ger" ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar local") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
+    }).join("") + "</div>" + (others.length && px !== "ger" ? '<button type="button" class="btn ghost" data-act="addLocal" aria-expanded="' + !!state.addLocal + '" style="width:100%;margin-top:14px">' + (state.addLocal ? "Cerrar" : "+ Agregar club") + '</button>' + (state.addLocal ? (px === "bar" ? addLocalHtml(u, others) : '<div class="list" style="margin-top:10px">' + others.map(function (c) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + '</div></div><button type="button" class="btn sm ghost" data-act="barAdd" data-v="' + esc(c.id) + '">Agregar</button></div>';
     }).join("") + "</div>") : "") : "");
     if (px === "ger" && ac) p.insertAdjacentHTML("beforeend", '<div style="margin-top:18px">' + hrBox(ac) + "</div>");
@@ -1522,9 +1522,9 @@ a.arow{text-decoration:none}
       var bs = $("barNow"); if (bs) bs.textContent = rej ? "Solicitud rechazada" : "Esperando aprobación";
       bpn.hidden = false;
       bpn.innerHTML = acctHtml(u) + (rej
-        ? '<h3 style="margin:0 0 6px">Tu solicitud fue rechazada</h3><p class="small muted" style="margin:0 0 4px">' + esc(rc ? rc.name : "El local") + " no aprobó tu solicitud. Puedes postular a otro local.</p>"
+        ? '<h3 style="margin:0 0 6px">Tu solicitud fue rechazada</h3><p class="small muted" style="margin:0 0 4px">' + esc(rc ? rc.name : "El club") + " no aprobó tu solicitud. Puedes postular a otro club.</p>"
         : '<h3 style="margin:0 0 6px">Esperando aprobación</h3><p class="small muted" style="margin:0 0 4px">Tu solicitud para trabajar en <b>' + esc(rc ? rc.name : "el club") + "</b> está pendiente." + (gn ? " El gerente (" + esc(gn) + ") debe aprobarla" : " El gerente debe aprobarla") + " para que puedas entregar pedidos. Esta pantalla se actualiza sola cuando la acepte.</p>") +
-        (others.length && (rej || (rq && rq.status !== "pendiente")) ? '<input id="localQ" class="searchbox" type="search" placeholder="Buscar local por nombre o barrio" aria-label="Buscar local" autocomplete="off" style="margin-top:10px" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>" : "") + fbHtml();
+        (others.length && (rej || (rq && rq.status !== "pendiente")) ? '<input id="localQ" class="searchbox" type="search" placeholder="Buscar club por nombre o barrio" aria-label="Buscar club" autocomplete="off" style="margin-top:10px" value="' + esc(state.localQ || "") + '"><div class="list" id="localList" style="margin-top:10px">' + localItems(u, others) + "</div>" : "") + fbHtml();
       return;
     }
     if (bmb) bmb.hidden = false;
@@ -1535,7 +1535,7 @@ a.arow{text-decoration:none}
       if (s.kind === "unknown") {
         h = '<div class="result bad"><h3>Código no válido</h3><div class="small">El código ' + esc(s.code) + " no existe. No entregues nada y pide al cliente que revise su pedido.</div></div>";
       } else if (s.kind === "other") {
-        h = '<div class="result bad"><h3>Pedido de otro club</h3><div class="small">El código ' + esc(s.code) + " se pagó en otro local. No entregues nada.</div></div>";
+        h = '<div class="result bad"><h3>Pedido de otro club</h3><div class="small">El código ' + esc(s.code) + " se pagó en otro club. No entregues nada.</div></div>";
       } else if (s.kind === "self") {
         h = '<div class="result bad"><h3>No puedes canjear tu propio pedido</h3><div class="small">El código ' + esc(s.code) + " lo generó tu misma cuenta. Otro bartender debe entregarlo.</div></div>";
       } else if (s.kind === "busy") {
@@ -1666,13 +1666,13 @@ a.arow{text-decoration:none}
     var tn = bars.map(function (x) { return { x: x, a: dlv(myOrders, x.id), b: dlv(wkCur, x.id), m: dlv(moOrders, x.id), t: dlv(allOrders, x.id) }; }).sort(function (p, q) { return q.a.u - p.a.u || q.b.u - p.b.u || p.x.name.localeCompare(q.x.name); });
     var dTot = function (k) { return tn.reduce(function (s2, r) { return s2 + r[k].u; }, 0); };
     var dPend = function (os) { return os.filter(function (o) { return o.status === "pagado"; }).reduce(function (s2, o) { return s2 + o.items.reduce(function (t, i) { return t + i.q; }, 0); }, 0); };
-    var byBar = '<div class="card gsec"><h2 class="sect"><span class="sn">4</span>Entregas por bartender</h2><p class="small muted" style="margin:4px 0 12px">Unidades entregadas por cada bartender. Cada producto cuenta por separado, aunque vengan juntos en un mismo QR. Van de mayor a menor según esta noche (y la semana si empatan). "Este mes" cuenta las noches del mes calendario en curso. El total histórico suma todo desde que se incorporó al equipo de este local.</p><div class="scroll-x"><table class="table"><thead><tr><th>Bartender</th><th>Esta noche</th><th>Esta semana</th><th>Este mes</th><th>Total histórico</th></tr></thead><tbody>' +
-      (tn.length ? tn.map(function (r) { return "<tr><td>" + esc(r.x.name) + '</td><td class="num"><b>' + r.a.u + '</b></td><td class="num"><b>' + r.b.u + '</b></td><td class="num"><b>' + r.m.u + '</b></td><td class="num"><b>' + r.t.u + "</b></td></tr>"; }).join("") + '<tr><td><b>Total entregado</b></td><td class="num"><b>' + dTot("a") + '</b></td><td class="num"><b>' + dTot("b") + '</b></td><td class="num"><b>' + dTot("m") + '</b></td><td class="num"><b>' + dTot("t") + '</b></td></tr><tr><td class="muted">Por entregar (pagado, sin canjear)</td><td class="num">' + dPend(myOrders) + '</td><td class="num">' + dPend(wkCur) + '</td><td class="num">' + dPend(moOrders) + '</td><td class="num">' + dPend(allOrders) + "</td></tr>" : '<tr><td colspan="5" class="muted">Este local aún no tiene bartenders.</td></tr>') + "</tbody></table></div></div>";
+    var byBar = '<div class="card gsec"><h2 class="sect"><span class="sn">4</span>Entregas por bartender</h2><p class="small muted" style="margin:4px 0 12px">Unidades entregadas por cada bartender. Cada producto cuenta por separado, aunque vengan juntos en un mismo QR. Van de mayor a menor según esta noche (y la semana si empatan). "Este mes" cuenta las noches del mes calendario en curso. El total histórico suma todo desde que se incorporó al equipo de este club.</p><div class="scroll-x"><table class="table"><thead><tr><th>Bartender</th><th>Esta noche</th><th>Esta semana</th><th>Este mes</th><th>Total histórico</th></tr></thead><tbody>' +
+      (tn.length ? tn.map(function (r) { return "<tr><td>" + esc(r.x.name) + '</td><td class="num"><b>' + r.a.u + '</b></td><td class="num"><b>' + r.b.u + '</b></td><td class="num"><b>' + r.m.u + '</b></td><td class="num"><b>' + r.t.u + "</b></td></tr>"; }).join("") + '<tr><td><b>Total entregado</b></td><td class="num"><b>' + dTot("a") + '</b></td><td class="num"><b>' + dTot("b") + '</b></td><td class="num"><b>' + dTot("m") + '</b></td><td class="num"><b>' + dTot("t") + '</b></td></tr><tr><td class="muted">Por entregar (pagado, sin canjear)</td><td class="num">' + dPend(myOrders) + '</td><td class="num">' + dPend(wkCur) + '</td><td class="num">' + dPend(moOrders) + '</td><td class="num">' + dPend(allOrders) + "</td></tr>" : '<tr><td colspan="5" class="muted">Este club aún no tiene bartenders.</td></tr>') + "</tbody></table></div></div>";
     $("statsBox").innerHTML = tonight + cmp + cmpW + byBar;
 
     var staff = state.users.filter(function (x) { return (x.role === "barra" || x.role === "gerente") && clubsOf(x).indexOf(gc) >= 0; });
     var pend = state.users.filter(function (x) { return x.role === "barra" && (x.requests || []).some(function (r) { return r.clubId === gc && r.status === "pendiente"; }); });
-    $("reqBox").innerHTML = pend.length ? '<div class="card"><h2>Solicitudes de bartenders</h2><p class="small muted" style="margin:4px 0 12px">Personas que quieren trabajar en ' + esc(gcl ? gcl.name : "tu local") + '.</p><div class="list">' + pend.map(function (x) {
+    $("reqBox").innerHTML = pend.length ? '<div class="card"><h2>Solicitudes de bartenders</h2><p class="small muted" style="margin:4px 0 12px">Personas que quieren trabajar en ' + esc(gcl ? gcl.name : "tu club") + '.</p><div class="list">' + pend.map(function (x) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.rut || "sin RUT") + " · " + esc(x.tel || "sin teléfono") + " · " + esc(x.email) + '</div></div><button type="button" class="btn sm confirmbtn" data-act="reqOk" data-v="' + esc(x.id) + '">Aprobar</button><button type="button" class="btn sm cancelbtn" data-act="reqNo" data-v="' + esc(x.id) + '">Rechazar</button></div>';
     }).join("") + "</div></div>" : "";
     $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th></th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
@@ -2144,7 +2144,7 @@ a.arow{text-decoration:none}
     } else if (id === "clubForm") {
       e.preventDefault();
       var nc = { id: "c" + Date.now().toString(36), name: $("cl-name").value.trim(), addr: $("cl-addr").value.trim(), menu: baseMenu(), gateway: ($("cl-gw").value === "Otra" ? ($("cl-gw2").value.trim() || "Otra") : $("cl-gw").value) };
-      if (!$("cl-gw").value) { $("clubMsg").innerHTML = '<div class="msg">Elige la pasarela de pagos del local.</div>'; return; }
+      if (!$("cl-gw").value) { $("clubMsg").innerHTML = '<div class="msg">Elige la pasarela de pagos del club.</div>'; return; }
       var gn = $("cl-gname").value.trim(), ge = $("cl-gemail").value.trim(), gp = $("cl-gpass").value, gtl = $("cl-gtel").value.trim(), am = $("clubMsg");
       if (!telValid(gtl)) { am.innerHTML = '<div class="msg">' + esc(TEL_MSG) + "</div>"; return; }
       if (emailTaken(ge)) { am.innerHTML = '<div class="msg">Ese correo ya tiene una cuenta.</div>'; return; }
