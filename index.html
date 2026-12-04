@@ -801,7 +801,7 @@ a.arow{text-decoration:none}
       { id: "u1", name: "Martín Marín", email: "nocte.sbp+cliente@gmail.com", ph: "9602cd999dd788b40e3940f756e66f0184a1bcd981bd08b1f1e8c7cfba1f39e9", role: "cliente", birth: "1990-01-01", tel: "+56 9 8888 8888", methods: [], pm: null },
       { id: "u3", name: "Sebastián Núñez", birth: "1996-03-14", email: "nocte.sbp+barra@gmail.com", ph: "4c16fe85d32198dccfae8326e104f36d2526cabdaf1ac03817c3f75002e74706", role: "barra", rut: "11.111.111-1", tel: "+56 9 1111 1111", clubId: "c1" },
       { id: "u4", name: "Andrea Salazar", birth: "1988-09-02", email: "nocte.sbp+gerente@gmail.com", ph: "ad5b1512a5f99a8f45813bd34f70720053bc6d343f83d921f05a81170acf31c7", role: "gerente", clubId: "c1", tel: "+56 9 2222 2222" },
-      { id: "u7", name: "Administrador Nocte", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
+      { id: "u7", name: "Martín Marín", email: "nocte.sbp+admin@gmail.com", ph: "85a9bbcb54cfc766fd1da5111dad74aa4793df90287e0c6d5b9895731c85ff36", role: "admin" }
     ].concat(!DEMO_QUICK ? [] : [
       { id: "u21", name: "Camila Rojas", email: "nocte.demo+camila@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
       { id: "u22", name: "Diego Soto", email: "nocte.demo+diego@example.com", role: "cliente", birth: "1995-05-05", methods: [], pm: null },
@@ -1058,7 +1058,7 @@ a.arow{text-decoration:none}
     state.shownRole = u.role;
     var tb = document.querySelector("#app .topbar"); if (tb) tb.hidden = (u.role === "cliente" || u.role === "barra");
     $("lead").hidden = !(u.role === "cliente" || u.role === "barra");
-    $("who").textContent = u.name; $("whoRole").textContent = ROLES[u.role];
+    $("who").textContent = firstName(u.name); $("whoRole").textContent = ROLES[u.role];
     ["cliente", "barra", "gerente", "admin"].forEach(function (r) { $("r-" + r).hidden = (u.role !== r); });
     renderAll();
   }
@@ -1184,6 +1184,7 @@ a.arow{text-decoration:none}
   };
   function arow(act, ic, title, sub, cls) { return '<button type="button" class="item arow ' + (cls || "") + '" data-act="' + act + '"><span class="ic">' + AR_IC[ic] + '</span><div class="grow"><div class="name">' + title + '</div>' + (sub ? '<div class="small muted">' + sub + "</div>" : "") + '</div><span class="chev" aria-hidden="true">›</span></button>'; }
   function outHtml() { return '' + arow("switchAcct", "out", "Cerrar sesión", "Salir de tu cuenta", "danger") + ''; }
+  function firstName(n) { var w = String(n || "").trim().split(/\s+/); return w[0] || ""; }
   function initialsOf(n) { var w = String(n || "?").trim().split(/\s+/); return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase(); }
   function acctHtml(u) {
     return '<div class="pmcur acct"><span class="avatar" aria-hidden="true"><b>' + esc(initialsOf(u.name)) + '</b></span><div class="grow"><div class="name">' + esc(u.name) + '</div><div class="small muted">' + esc(u.email) + "</div></div></div>" +
@@ -1241,7 +1242,7 @@ a.arow{text-decoration:none}
     if (state.tab === "ajustes") { $("phoneBody").innerHTML = settingsHtml(u) + (state.pmModal ? pmModalHtml(u) : "") + (state.ordModal ? ordModalHtml(u) : ""); return; }
     var html = "";
     if (state.screen === "clubs" || !clubById(state.clubId)) {
-      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿En qué club estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
+      html += '<div class="hi"><h2>Hola, ' + esc(firstName(u.name)) + '</h2><p>¿En qué club estás hoy?</p></div><div class="list">' + state.clubs.map(function (c) {
         return '<button type="button" class="item clubbtn" data-act="club" data-v="' + esc(c.id) + '"><span class="ic">' + catIc("Tragos") + '</span><div class="grow"><div class="name">' + esc(c.name) + '</div><div class="small muted">' + esc(c.addr || "") + " · Barra " + esc(hoursLabel(c.id)) + "</div></div><span class=\"small\" style=\"color:var(--accent)\">" + (c.id === state.clubId ? "Actual" : "Elegir") + "</span></button>";
       }).join("") + "</div>";
       $("phoneBody").innerHTML = html; return;
@@ -1251,7 +1252,7 @@ a.arow{text-decoration:none}
     if (cats.indexOf(state.cat) < 0) state.cat = cats[0] || CATS[0];
     var items = cartItems(), count = items.reduce(function (s, i) { return s + i.q; }, 0), total = totalOf(items, state.clubId);
     if (state.screen === "menu") {
-      html += '<div class="hi"><h2>Hola, ' + esc(u.name.split(" ")[0]) + '</h2><p>¿Qué te sirvo hoy?</p><p class="hnote"><b>Tu bebida siempre se sirve frente a ti.</b> Canjea tu QR directamente en la barra.</p></div>';
+      html += '<div class="hi"><h2>Hola, ' + esc(firstName(u.name)) + '</h2><p>¿Qué te sirvo hoy?</p><p class="hnote"><b>Tu bebida siempre se sirve frente a ti.</b> Canjea tu QR directamente en la barra.</p></div>';
       html += '<div class="chips" role="group" aria-label="Categorías">' + cats.map(function (c) {
         return '<button class="chip" data-act="cat" data-v="' + c + '" aria-pressed="' + (state.cat === c) + '">' + catIc(c, 16) + (c === "Cigarros" ? "Cigarros y vapers" : c) + "</button>";
       }).join("") + "</div>";
@@ -2131,7 +2132,7 @@ a.arow{text-decoration:none}
     } else if (id === "signupForm") {
       e.preventDefault();
       var name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value, birth = $("su-birth").value;
-      if (name.length < 2) { authMsg("Escribe tu nombre."); return; }
+      if (name.length < 2 || /^(cuenta|cliente|usuario|admin|administrador|prueba|test)$/i.test(firstName(name))) { authMsg("Escribe tu nombre real, así te saludamos por tu nombre."); return; }
       if (!pwValid(pass)) { authMsg(PW_MSG); return; }
       var wantRole = $("su-role").value === "barra" ? "barra" : "cliente";
       if (emailRoleTaken(email, wantRole)) { authMsg("Ese correo ya tiene una cuenta de " + ROLES[wantRole] + ". Entra con él o usa otro."); return; }
