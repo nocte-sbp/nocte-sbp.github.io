@@ -637,6 +637,7 @@ a.arow{text-decoration:none}
           <div class="row between wrap-row" style="margin-bottom:10px"><h2 style="margin:0" id="teamTitle">Equipo</h2><button type="button" class="btn sm" id="addTeamBtn" data-act="addTeamToggle">+ Agregar al equipo</button></div>
           <div class="list" id="teamList"></div>
           <div id="teamAddBox" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+            <div id="mgrAssign"></div>
             <h3 style="margin:0 0 12px">Nueva persona</h3>
             <form class="form" id="teamForm" autocomplete="off" style="max-width:420px">
               <label>Rol<select id="tm-role"><option value="barra">Barra</option><option value="gerente">Gerente</option></select></label>
@@ -1726,6 +1727,8 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
+        var avail = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(ac.id) < 0; });
+        $("mgrAssign").innerHTML = avail.length ? '<h3 style="margin:0 0 6px">Asignar un gerente que ya existe</h3><p class="small muted" style="margin:0 0 10px">Solo tú puedes sumar un club a un gerente. Él verá únicamente los clubes que tú le asignes.</p><div class="list" style="margin-bottom:18px">' + avail.map(function (x) { return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.email) + '</div></div><button type="button" class="btn sm ghost" data-act="mgrAdd" data-v="' + esc(x.id) + '">Asignar a este club</button></div>'; }).join("") + "</div>" : "";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
@@ -1737,6 +1740,8 @@ a.arow{text-decoration:none}
           return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + ' <span class="pill role" style="margin-left:6px">' + ROLES[x.role] + '</span></div><div class="small muted">' + esc(x.email) + (x.tel ? " · " + esc(x.tel) : "") + (x.rut ? " · " + esc(x.rut) : "") + "</div></div>" + delBtn("team:" + x.id + ":" + ac.id, "Quitar") + "</div>";
         }).join("") || '<p class="small muted" style="margin:0">Este club aún no tiene equipo.</p>';
         $("teamAddBox").hidden = !state.addTeam; $("addTeamBtn").textContent = state.addTeam ? "Cerrar" : "+ Agregar al equipo";
+        var avail = state.users.filter(function (x) { return x.role === "gerente" && clubsOf(x).indexOf(ac.id) < 0; });
+        $("mgrAssign").innerHTML = avail.length ? '<h3 style="margin:0 0 6px">Asignar un gerente que ya existe</h3><p class="small muted" style="margin:0 0 10px">Solo tú puedes sumar un club a un gerente. Él verá únicamente los clubes que tú le asignes.</p><div class="list" style="margin-bottom:18px">' + avail.map(function (x) { return '<div class="item row between wrap-row"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.email) + '</div></div><button type="button" class="btn sm ghost" data-act="mgrAdd" data-v="' + esc(x.id) + '">Asignar a este club</button></div>'; }).join("") + "</div>" : "";
         $("tmRutWrap").hidden = $("tm-role").value !== "barra";
       }
       $("adminCartaTitle").textContent = "Carta de " + (ac ? ac.name : "");
@@ -1886,6 +1891,10 @@ a.arow{text-decoration:none}
     else if (act === "camClose") { camStop(); }
     else if (act === "split") { state.currentCodes = splitOrder(state.currentCodes[0]); renderPhone(); }
     else if (act === "pmPick") { state.pmView = "pick"; renderPhone(); }
+    else if (act === "mgrAdd") {
+      var mg = userById(v), mc = state.adminClub;
+      if (me() && me().role === "admin" && mg && mg.role === "gerente" && mc && clubsOf(mg).indexOf(mc) < 0) { mg.clubIds = clubsOf(mg).concat([mc]); saveUser(mg); renderAll(); }
+    }
     else if (act === "ordMore") { state.ordMore = !state.ordMore; renderAll(); }
     else if (act === "ordOpen") { state.ordModal = true; state.ordClub = ""; renderPhone(); }
     else if (act === "ordClub") { state.ordClub = v || ""; renderPhone(); }
