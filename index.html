@@ -1631,12 +1631,10 @@ a.arow{text-decoration:none}
     $("reqBox").innerHTML = pend.length ? '<div class="card"><h2>Solicitudes de bartenders</h2><p class="small muted" style="margin:4px 0 12px">Personas que quieren trabajar en ' + esc(gcl ? gcl.name : "tu local") + '.</p><div class="list">' + pend.map(function (x) {
       return '<div class="row between wrap-row item"><div class="grow"><div class="name">' + esc(x.name) + '</div><div class="small muted">' + esc(x.rut || "sin RUT") + " · " + esc(x.tel || "sin teléfono") + " · " + esc(x.email) + '</div></div><button type="button" class="btn sm confirmbtn" data-act="reqOk" data-v="' + esc(x.id) + '">Aprobar</button><button type="button" class="btn sm cancelbtn" data-act="reqNo" data-v="' + esc(x.id) + '">Rechazar</button></div>';
     }).join("") + "</div></div>" : "";
-    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th><th>Unidades entregadas esta noche</th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
-      var cp = p.role === "barra" ? uOf(myOrders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === p.id; })) : -1, cq = q.role === "barra" ? uOf(myOrders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === q.id; })) : -1;
-      return cq - cp || p.name.localeCompare(q.name);
+    $("teamTable").innerHTML = "<thead><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Teléfono</th></tr></thead><tbody>" + staff.slice().sort(function (p, q) {
+      return (p.role === q.role ? 0 : p.role === "barra" ? -1 : 1) || p.name.localeCompare(q.name);
     }).map(function (x) {
-      var c = uOf(myOrders.filter(function (o) { return o.status !== "pagado" && o.redeemedById === x.id; }));
-      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td><td class=\"num\">" + (x.role === "barra" ? c : "—") + "</td></tr>";
+      return "<tr><td>" + esc(x.name) + "</td><td class=\"num\">" + (x.rut ? esc(x.rut) : "—") + "</td><td>" + esc(x.email) + '</td><td><span class="pill role">' + ROLES[x.role] + "</span></td><td class=\"num\">" + esc(x.tel || "—") + "</td></tr>";
     }).join("") + "</tbody>";
   }
 
