@@ -1600,7 +1600,7 @@ a.arow{text-decoration:none}
   function nightKey(ts, cid) { var h = clubHours(cid), o = hrMin(h.open), x = hrMin(h.close), d = new Date(ts - (x <= o ? x : 0) * 60000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
   function hrBox(cid) {
     var hh = clubHours(cid), c = { id: cid };
-    return '<div class="vipbox hrbox" data-club="' + esc(cid) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario.</span><div class="hrrow"><label>Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra"></label><label>Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra"></label></div></div>';
+    return '<div class="vipbox hrbox" data-club="' + esc(cid) + '" style="background:rgba(124,140,255,.1);border-color:rgba(124,140,255,.35)"><b>Horario de atención de la barra</b><span class="small muted" style="display:block;margin:2px 0 8px">Define cuándo abre y cierra la barra de este club. Las estadísticas de cada noche se calculan con este horario. Las 12 de la noche son las 00:00.</span><div class="hrrow"><label>Abre<input data-hr="open" type="time" value="' + esc(hh.open) + '" aria-label="Hora de apertura de la barra"></label><label>Cierra<input data-hr="close" type="time" value="' + esc(hh.close) + '" aria-label="Hora de cierre de la barra"></label></div></div>';
   }
   function hoursLabel(cid) { var h = clubHours(cid); return h.open + " a " + h.close; }
   function nightStats(os) {
