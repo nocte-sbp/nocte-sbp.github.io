@@ -914,6 +914,7 @@ a.arow{text-decoration:none}
 
   /* Datos de aspecto real para los videos (solo con ?presentacion) */
   function presentationize() {
+    var ft = document.querySelector("footer"); if (ft) ft.innerHTML = '<span id="syncState" class="sync"></span>';
     var seed = function (str) { var h = 2166136261, i; for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
     var rnd = function (str, n) { return seed(str) % n; };
     var slug = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, "").trim().split(/\s+/).join("."); };
